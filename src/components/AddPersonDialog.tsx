@@ -16,6 +16,26 @@ export const HUES: { hue: number; name: string }[] = [
   { hue: 330, name: 'Rose' },
 ];
 
+/** Pick the colour furthest round the wheel from everyone already on the
+ *  phone, so two people are never told apart by a near-identical shade. */
+export function mostDistinctHue(used: number[]): number {
+  if (used.length === 0) return HUES[0]!.hue;
+  const gap = (a: number, b: number) => {
+    const d = Math.abs(a - b) % 360;
+    return Math.min(d, 360 - d);
+  };
+  let best = HUES[0]!.hue;
+  let bestScore = -1;
+  for (const { hue } of HUES) {
+    const score = Math.min(...used.map((u) => gap(hue, u)));
+    if (score > bestScore) {
+      bestScore = score;
+      best = hue;
+    }
+  }
+  return best;
+}
+
 export const MIN_PASSPHRASE = 8;
 export const MAX_NAME = 24;
 
@@ -28,6 +48,7 @@ interface Props {
 
 export default function AddPersonDialog({ open, existing, onClose, onAdded }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const id = useId();
   const [name, setName] = useState('');
   const [hue, setHue] = useState(HUES[0]!.hue);
@@ -46,9 +67,11 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
       setConfirm('');
       setUnderstood(false);
       setError(null);
-      const used = new Set(existing.map((p) => p.hue));
-      setHue((HUES.find((h) => !used.has(h.hue)) ?? HUES[0]!).hue);
+      setHue(mostDistinctHue(existing.map((p) => p.hue)));
       dialog.showModal();
+      // The dialog stays mounted while closed, so focus has to be placed when
+      // it opens rather than relying on autoFocus at mount.
+      requestAnimationFrame(() => nameRef.current?.focus());
     } else if (!open && dialog.open) {
       dialog.close();
     }
@@ -109,7 +132,7 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
             className="input"
             value={name}
             maxLength={MAX_NAME}
-            autoFocus
+            ref={nameRef}
             autoComplete="off"
             autoCapitalize="words"
             spellCheck={false}
