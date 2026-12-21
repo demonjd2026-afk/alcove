@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Alcove — a private space on a shared phone</title>
+    <meta
+      name="description"
+      content="Alcove gives each person their own private space on a phone that several people use. No accounts, no server, encrypted on the device."
+    />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f4ef" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121014" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      // Applied before first paint so the correct theme is never repainted.
+      try {
+        var saved = localStorage.getItem('alcove.theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
