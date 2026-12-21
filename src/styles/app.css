@@ -220,14 +220,18 @@
 }
 .hero h1 {
   font-size: var(--text-3xl);
-  line-height: 1.02;
+  line-height: 1.06;
   letter-spacing: -0.035em;
   max-inline-size: 13ch;
 }
+/* background-image, never the background shorthand: the production minifier
+   emits a second colour-fallback rule, and a repeated shorthand there would
+   reset background-clip and paint solid blocks instead of text. */
 .hero h1 .lit {
-  background: linear-gradient(100deg, var(--accent), oklch(0.72 0.15 330));
+  background-image: linear-gradient(100deg, var(--accent), oklch(0.72 0.15 330));
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
 }
 .hero .lede {
@@ -381,7 +385,10 @@
 
 /* ---- empty state ---- */
 .empty { display: grid; justify-items: center; text-align: center; gap: var(--s-3); padding-block: var(--s-5); }
-.empty-art { inline-size: min(12rem, 60%); block-size: auto; color: var(--ink); }
+.empty-art { inline-size: min(22rem, 88%); block-size: auto; color: var(--ink); overflow: visible; }
+.empty-art .aa-glow { animation: aa-breathe 5s var(--ease) infinite alternate; transform-origin: 50% 57%; }
+.empty-art .aa-open { animation: aa-breathe 5s var(--ease) infinite alternate; transform-origin: 50% 56%; transform-box: fill-box; }
+@keyframes aa-breathe { from { opacity: 0.7; } to { opacity: 1; } }
 .empty h3 { font-size: var(--text-xl); }
 .empty p { color: var(--ink-muted); font-size: var(--text-sm); max-inline-size: 32ch; }
 
@@ -549,7 +556,7 @@ fieldset.field { border: none; padding: 0; }
   .steps { gap: var(--s-3); padding-block-end: var(--s-1); }
   .step { flex: 0 0 78%; scroll-snap-align: start; padding: var(--s-4); }
   .empty { padding-block: var(--s-3); }
-  .empty-art { inline-size: 7.5rem; }
+  .empty-art { inline-size: min(16rem, 86%); }
 }
 
 /* =========================================================================
