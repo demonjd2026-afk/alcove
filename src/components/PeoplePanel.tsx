@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import Icon from './Icon';
+import AlcoveArt from './AlcoveArt';
 import type { PersonRecord } from '../crypto/identity';
 
 export interface PersonRow {
@@ -12,24 +13,6 @@ interface Props {
   failure: string | null;
   onAdd: () => void;
   onPick: (person: PersonRecord) => void;
-}
-
-function EmptyArt() {
-  return (
-    <svg className="empty-art" viewBox="0 0 200 140" aria-hidden="true">
-      <rect x="70" y="8" width="60" height="124" rx="12" fill="none" stroke="currentColor" strokeOpacity="0.25" strokeWidth="2" />
-      {[
-        { y: 30, h: 24 },
-        { y: 62, h: 200 },
-        { y: 94, h: 290 },
-      ].map(({ y, h }) => (
-        <g key={y}>
-          <rect x="80" y={y} width="40" height="24" rx="7" fill={`hsl(${h} 60% 60% / 0.18)`} stroke={`hsl(${h} 60% 62%)`} strokeWidth="1.5" />
-          <circle cx="90" cy={y + 12} r="4" fill={`hsl(${h} 60% 62%)`} />
-        </g>
-      ))}
-    </svg>
-  );
 }
 
 export default function PeoplePanel({ rows, failure, onAdd, onPick }: Props) {
@@ -47,7 +30,7 @@ export default function PeoplePanel({ rows, failure, onAdd, onPick }: Props) {
 
       {rows !== null && rows.length === 0 && (
         <div className="empty">
-          <EmptyArt />
+          <AlcoveArt className="empty-art" />
           <h3>Nobody here yet</h3>
           <p>Add each person who uses this phone. Everyone gets a space only they can open.</p>
           <button type="button" className="btn btn-primary" onClick={onAdd}>
