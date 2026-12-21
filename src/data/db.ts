@@ -44,8 +44,19 @@ function openDb(): Promise<IDBDatabase> {
         db.createObjectStore('drops', { keyPath: 'id' }).createIndex('byRecipient', 'recipientId');
       }
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      // Another tab is upgrading or deleting the database: let it.
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
+    request.onerror = () => {
+      dbPromise = null;
+      reject(request.error);
+    };
   });
   return dbPromise;
 }
@@ -98,6 +109,14 @@ export const drops = {
 
 /** Used by the "forget this device" control and by tests. */
 export async function wipeEverything(): Promise<void> {
+  // Close our own connection first, or the delete waits on it forever.
+  if (dbPromise) {
+    try {
+      (await dbPromise).close();
+    } catch {
+      /* the open itself failed; nothing to close */
+    }
+  }
   dbPromise = null;
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.deleteDatabase(DB_NAME);

@@ -1,20 +1,18 @@
+import Icon from './Icon';
 import { useTheme, type Theme } from './useTheme';
 
 const LABEL: Record<Theme, string> = {
-  system: 'Theme: following your device. Change to light.',
-  light: 'Theme: light. Change to dark.',
-  dark: 'Theme: dark. Change to follow your device.',
+  system: 'Theme follows your device. Switch to light.',
+  light: 'Light theme. Switch to dark.',
+  dark: 'Dark theme. Switch to follow your device.',
 };
-
-const GLYPH: Record<Theme, string> = { system: '◐', light: '☀', dark: '☾' };
+const ICON = { system: 'auto', light: 'sun', dark: 'moon' } as const;
 
 export default function ThemeToggle() {
   const { theme, cycle } = useTheme();
   return (
-    <button type="button" className="theme-toggle" onClick={cycle} aria-label={LABEL[theme]}>
-      <span aria-hidden="true" style={{ fontSize: '1.125rem', lineHeight: 1 }}>
-        {GLYPH[theme]}
-      </span>
+    <button type="button" className="icon-btn" onClick={cycle} aria-label={LABEL[theme]} title={LABEL[theme]}>
+      <Icon name={ICON[theme]} />
     </button>
   );
 }

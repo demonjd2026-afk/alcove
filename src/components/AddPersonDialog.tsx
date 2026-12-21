@@ -1,0 +1,189 @@
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import Icon from './Icon';
+import { createPerson, type PersonRecord } from '../crypto/identity';
+import { people } from '../data/db';
+
+/** Colours chosen to stay distinguishable from one another in both themes,
+ *  each with a name so the choice is not colour-only. */
+export const HUES: { hue: number; name: string }[] = [
+  { hue: 18, name: 'Clay' },
+  { hue: 42, name: 'Marigold' },
+  { hue: 140, name: 'Leaf' },
+  { hue: 178, name: 'Teal' },
+  { hue: 205, name: 'Sky' },
+  { hue: 236, name: 'Indigo' },
+  { hue: 275, name: 'Violet' },
+  { hue: 330, name: 'Rose' },
+];
+
+export const MIN_PASSPHRASE = 8;
+export const MAX_NAME = 24;
+
+interface Props {
+  open: boolean;
+  existing: PersonRecord[];
+  onClose: () => void;
+  onAdded: (person: PersonRecord) => void;
+}
+
+export default function AddPersonDialog({ open, existing, onClose, onAdded }: Props) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [name, setName] = useState('');
+  const [hue, setHue] = useState(HUES[0]!.hue);
+  const [pass, setPass] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [understood, setUnderstood] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      setName('');
+      setPass('');
+      setConfirm('');
+      setUnderstood(false);
+      setError(null);
+      const used = new Set(existing.map((p) => p.hue));
+      setHue((HUES.find((h) => !used.has(h.hue)) ?? HUES[0]!).hue);
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open, existing]);
+
+  function problem(): string | null {
+    const trimmed = name.trim();
+    if (!trimmed) return 'Add a name.';
+    if (trimmed.length > MAX_NAME) return `Keep the name under ${MAX_NAME} characters.`;
+    if (existing.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) {
+      return `${trimmed} is already on this phone.`;
+    }
+    if (pass.length < MIN_PASSPHRASE) return `The passphrase needs at least ${MIN_PASSPHRASE} characters.`;
+    if (pass !== confirm) return 'The two passphrases don’t match.';
+    if (!understood) return 'Tick the box to confirm you understand the passphrase can’t be recovered.';
+    return null;
+  }
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    const issue = problem();
+    if (issue) {
+      setError(issue);
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const record = await createPerson(name, hue, pass);
+      await people.put(record);
+      setPass('');
+      setConfirm('');
+      onAdded(record);
+    } catch {
+      setError('Something went wrong while sealing this space. Nothing was saved.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <dialog ref={ref} className="sheet" aria-labelledby={`${id}-title`} onClose={onClose} onCancel={onClose}>
+      <form className="sheet-body glass" onSubmit={submit} noValidate>
+        <div className="sheet-head">
+          <div>
+            <h2 id={`${id}-title`}>Add a person</h2>
+            <p>Their space lives on this phone, sealed with a passphrase only they know.</p>
+          </div>
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+            <Icon name="close" />
+          </button>
+        </div>
+
+        <div className="field">
+          <label htmlFor={`${id}-name`}>Name</label>
+          <input
+            id={`${id}-name`}
+            className="input"
+            value={name}
+            maxLength={MAX_NAME}
+            autoFocus
+            autoComplete="off"
+            autoCapitalize="words"
+            spellCheck={false}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+        </div>
+
+        <fieldset className="field">
+          <legend>Colour</legend>
+          <div className="swatches">
+            {HUES.map((h) => (
+              <label key={h.hue} className="swatch" style={{ '--hue': String(h.hue) } as React.CSSProperties}>
+                <input
+                  type="radio"
+                  name={`${id}-hue`}
+                  value={h.hue}
+                  checked={hue === h.hue}
+                  onChange={() => setHue(h.hue)}
+                  aria-label={h.name}
+                />
+                <span aria-hidden="true" />
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div className="field">
+          <label htmlFor={`${id}-pass`}>Passphrase</label>
+          <input
+            id={`${id}-pass`}
+            className="input"
+            type="password"
+            autoComplete="new-password"
+            value={pass}
+            onChange={(e) => setPass(e.target.value)}
+            aria-describedby={`${id}-pass-hint`}
+            required
+          />
+          <span id={`${id}-pass-hint`} className="hint">
+            At least {MIN_PASSPHRASE} characters. A short sentence is easier to remember than a code.
+          </span>
+        </div>
+
+        <div className="field">
+          <label htmlFor={`${id}-confirm`}>Type it again</label>
+          <input
+            id={`${id}-confirm`}
+            className="input"
+            type="password"
+            autoComplete="new-password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            required
+          />
+        </div>
+
+        <label className="check">
+          <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
+          <span>
+            I understand that if this passphrase is forgotten, nobody can open this space. Not
+            another person on this phone, and not Alcove.
+          </span>
+        </label>
+
+        {error && <p className="error" role="alert">{error}</p>}
+
+        <div className="sheet-actions">
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn btn-primary" disabled={busy} aria-busy={busy}>
+            {busy ? 'Sealing…' : (<><Icon name="lock" size={18} /> Create space</>)}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}

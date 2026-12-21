@@ -1,114 +1,61 @@
-import { useEffect, useState } from 'react';
-import ThemeToggle from './components/ThemeToggle';
-import { people as peopleStore, drops as dropStore } from './data/db';
+import { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import SiteHeader from './components/SiteHeader';
+import SiteFooter from './components/SiteFooter';
+import Hero from './components/Hero';
+import Steps from './components/Steps';
+import PeoplePanel, { type PersonRow } from './components/PeoplePanel';
+import AddPersonDialog from './components/AddPersonDialog';
+import { people as peopleStore } from './data/db';
+import { countWaiting } from './domain/space';
 import type { PersonRecord } from './crypto/identity';
 
-interface Row {
-  person: PersonRecord;
-  waiting: number;
-}
-
 export default function App() {
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const [rows, setRows] = useState<PersonRow[] | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const records = await peopleStore.all();
-        const withCounts = await Promise.all(
-          records.map(async (person) => ({
-            person,
-            waiting: (await dropStore.forRecipient(person.id)).length,
-          })),
-        );
-        if (!cancelled) {
-          withCounts.sort((a, b) => a.person.createdAt - b.person.createdAt);
-          setRows(withCounts);
-        }
-      } catch {
-        if (!cancelled) setFailure('This browser will not let Alcove store anything on the device.');
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
+  const load = useCallback(async () => {
+    try {
+      const records = await peopleStore.all();
+      const next = await Promise.all(
+        records.map(async (person) => ({ person, waiting: await countWaiting(person.id) })),
+      );
+      next.sort((a, b) => a.person.createdAt - b.person.createdAt);
+      setRows(next);
+    } catch {
+      setFailure('This browser won’t let Alcove store anything on the device, so it can’t keep a space here.');
+    }
   }, []);
 
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const pick = (_person: PersonRecord) => {
+    /* Unlock flow lands in the next commit. */
+  };
+
   return (
-    <>
+    <MotionConfig reducedMotion="user">
+      <div className="aurora" aria-hidden="true"><div className="grid" /></div>
       <a className="skip-link" href="#main">Skip to the people</a>
-      <div className="shell">
-        <header className="masthead">
-          <div>
-            <h1 className="wordmark">
-              Alcove<span className="dot">.</span>
-            </h1>
-            <p className="tagline">A private space for each person on a shared phone.</p>
-          </div>
-          <ThemeToggle />
-        </header>
-
-        <main id="main" tabIndex={-1}>
-          <h2 className="eyebrow">Who is holding the phone?</h2>
-
-          {failure && <p role="alert">{failure}</p>}
-
-          {rows === null && !failure && (
-            <p className="state" aria-live="polite">
-              Looking for the people on this device…
-            </p>
-          )}
-
-          {rows !== null && rows.length === 0 && (
-            <div className="empty">
-              <h2>Nobody uses this phone yet</h2>
-              <p>
-                Add the people who share it. Each one gets a space only they can open, on this
-                device, with nothing sent anywhere.
-              </p>
-              <button type="button" className="btn btn-primary" disabled>
-                Add the first person
-              </button>
-            </div>
-          )}
-
-          {rows !== null && rows.length > 0 && (
-            <ul className="people">
-              {rows.map(({ person, waiting }) => (
-                <li key={person.id}>
-                  <button
-                    type="button"
-                    className="person"
-                    style={{ '--hue': String(person.hue) } as React.CSSProperties}
-                  >
-                    <span className="glyph" aria-hidden="true">
-                      {person.name.slice(0, 1).toUpperCase()}
-                    </span>
-                    <span className="who">
-                      <span className="name">{person.name}</span>
-                      <span className="state">Locked</span>
-                    </span>
-                    {waiting > 0 && (
-                      <span className="waiting">
-                        {waiting} waiting<span className="sr-only"> to be opened</span>
-                      </span>
-                    )}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </main>
-
-        <footer className="ground">
-          <p>
-            Everything lives on this device. Alcove has no account, no sign-in and no server to
-            send anything to.
-          </p>
-        </footer>
-      </div>
-    </>
+      <SiteHeader />
+      <main id="main" className="main frame" tabIndex={-1}>
+        <Hero onAdd={() => setAdding(true)} />
+        <PeoplePanel rows={rows} failure={failure} onAdd={() => setAdding(true)} onPick={pick} />
+        <Steps />
+      </main>
+      <SiteFooter />
+      <AddPersonDialog
+        open={adding}
+        existing={rows?.map((r) => r.person) ?? []}
+        onClose={() => setAdding(false)}
+        onAdded={() => {
+          setAdding(false);
+          void load();
+        }}
+      />
+    </MotionConfig>
   );
 }
