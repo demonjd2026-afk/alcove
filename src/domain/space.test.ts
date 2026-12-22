@@ -11,20 +11,20 @@ beforeEach(async () => {
 });
 
 async function household() {
-  const amma = await createPerson('Amma', 24, 'amma passphrase');
-  const appa = await createPerson('Appa', 200, 'appa passphrase');
-  await people.put(amma);
-  await people.put(appa);
-  return { amma, appa };
+  const mama = await createPerson('Mama', 24, 'mama passphrase');
+  const papa = await createPerson('Papa', 200, 'papa passphrase');
+  await people.put(mama);
+  await people.put(papa);
+  return { mama, papa };
 }
 
 describe('a person’s own space', () => {
   it('keeps items, sealed on disk and readable only when open', async () => {
-    const { amma } = await household();
-    const space = await unlockPerson(amma, 'amma passphrase');
+    const { mama } = await household();
+    const space = await unlockPerson(mama, 'mama passphrase');
     await addItem(space, 'Gas cylinder booked', 950);
 
-    const onDisk = await itemStore.forPerson(amma.id);
+    const onDisk = await itemStore.forPerson(mama.id);
     expect(onDisk).toHaveLength(1);
     expect(new TextDecoder().decode(onDisk[0]!.ciphertext)).not.toContain('Gas cylinder');
 
@@ -33,14 +33,14 @@ describe('a person’s own space', () => {
   });
 
   it('shows one person nothing of another person’s items', async () => {
-    const { amma, appa } = await household();
-    await addItem(await unlockPerson(amma, 'amma passphrase'), 'only mine');
-    expect(await listItems(await unlockPerson(appa, 'appa passphrase'))).toEqual([]);
+    const { mama, papa } = await household();
+    await addItem(await unlockPerson(mama, 'mama passphrase'), 'only mine');
+    expect(await listItems(await unlockPerson(papa, 'papa passphrase'))).toEqual([]);
   });
 
   it('updates and removes items', async () => {
-    const { amma } = await household();
-    const space = await unlockPerson(amma, 'amma passphrase');
+    const { mama } = await household();
+    const space = await unlockPerson(mama, 'mama passphrase');
     const item = await addItem(space, 'pay school fees');
     await saveItem(space, { ...item, done: true });
     expect((await listItems(space))[0]!.done).toBe(true);
@@ -51,31 +51,31 @@ describe('a person’s own space', () => {
 
 describe('leaving something for someone', () => {
   it('waits, unread, until the recipient opens their space', async () => {
-    const { amma, appa } = await household();
-    await leaveFor(amma, 'Appa', 'I took 500 from the tin', 500);
-    expect(await countWaiting(amma.id)).toBe(1);
-    expect(await countWaiting(appa.id)).toBe(0);
+    const { mama, papa } = await household();
+    await leaveFor(mama, 'Papa', 'I took 500 from the tin', 500);
+    expect(await countWaiting(mama.id)).toBe(1);
+    expect(await countWaiting(papa.id)).toBe(0);
 
-    const space = await unlockPerson(amma, 'amma passphrase');
-    const arrived = await collectWaiting(space, amma);
-    expect(arrived[0]).toMatchObject({ from: 'Appa', text: 'I took 500 from the tin', amount: 500 });
-    expect(await countWaiting(amma.id)).toBe(0);
+    const space = await unlockPerson(mama, 'mama passphrase');
+    const arrived = await collectWaiting(space, mama);
+    expect(arrived[0]).toMatchObject({ from: 'Papa', text: 'I took 500 from the tin', amount: 500 });
+    expect(await countWaiting(mama.id)).toBe(0);
     expect((await listItems(space)).map((i) => i.text)).toContain('I took 500 from the tin');
   });
 
   it('never appears in the author’s own space', async () => {
-    const { amma, appa } = await household();
-    await leaveFor(amma, 'Appa', 'for Amma only');
-    const appaSpace = await unlockPerson(appa, 'appa passphrase');
-    expect(await collectWaiting(appaSpace, appa)).toEqual([]);
-    expect(await listItems(appaSpace)).toEqual([]);
+    const { mama, papa } = await household();
+    await leaveFor(mama, 'Papa', 'for Mama only');
+    const papaSpace = await unlockPerson(papa, 'papa passphrase');
+    expect(await collectWaiting(papaSpace, papa)).toEqual([]);
+    expect(await listItems(papaSpace)).toEqual([]);
   });
 });
 
 describe('input handling', () => {
   it('rejects empty text', async () => {
-    const { amma } = await household();
-    const space = await unlockPerson(amma, 'amma passphrase');
+    const { mama } = await household();
+    const space = await unlockPerson(mama, 'mama passphrase');
     await expect(addItem(space, '   ')).rejects.toThrow(RangeError);
   });
 
@@ -97,20 +97,20 @@ describe('input handling', () => {
 
 describe('removing a person', () => {
   it('deletes their record, their items and what was waiting for them, and nobody else’s', async () => {
-    const { amma, appa } = await household();
-    await addItem(await unlockPerson(amma, 'amma passphrase'), 'Amma’s note');
-    await leaveFor(amma, 'Appa', 'for Amma');
-    const appaSpace = await unlockPerson(appa, 'appa passphrase');
-    await addItem(appaSpace, 'Appa’s note');
-    await leaveFor(appa, 'Amma', 'for Appa');
+    const { mama, papa } = await household();
+    await addItem(await unlockPerson(mama, 'mama passphrase'), 'Mama’s note');
+    await leaveFor(mama, 'Papa', 'for Mama');
+    const papaSpace = await unlockPerson(papa, 'papa passphrase');
+    await addItem(papaSpace, 'Papa’s note');
+    await leaveFor(papa, 'Mama', 'for Papa');
 
-    await removePerson(amma.id);
+    await removePerson(mama.id);
 
-    expect(await people.get(amma.id)).toBeUndefined();
-    expect(await itemStore.forPerson(amma.id)).toEqual([]);
-    expect(await countWaiting(amma.id)).toBe(0);
-    expect(await people.get(appa.id)).toBeDefined();
-    expect((await listItems(appaSpace)).map((i) => i.text)).toEqual(['Appa’s note']);
-    expect(await countWaiting(appa.id)).toBe(1);
+    expect(await people.get(mama.id)).toBeUndefined();
+    expect(await itemStore.forPerson(mama.id)).toEqual([]);
+    expect(await countWaiting(mama.id)).toBe(0);
+    expect(await people.get(papa.id)).toBeDefined();
+    expect((await listItems(papaSpace)).map((i) => i.text)).toEqual(['Papa’s note']);
+    expect(await countWaiting(papa.id)).toBe(1);
   });
 });

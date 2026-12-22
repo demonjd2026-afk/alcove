@@ -174,7 +174,7 @@ def run_accessibility(browser: Browser, url: str) -> dict:
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
             page.goto(url, wait_until="networkidle")
-            amma, appa = passphrase(), passphrase()
+            mama, papa = passphrase(), passphrase()
 
             def check(state: str) -> None:
                 print(f"  accessibility: {device_name}/{scheme}: {state}", file=sys.stderr, flush=True)
@@ -208,10 +208,10 @@ def run_accessibility(browser: Browser, url: str) -> dict:
             page.locator("dialog[open]").get_by_role("button", name="Create space").click()
             check("add-person sheet showing an error")
             page.keyboard.press("Escape")
-            add_person(page, "Amma", amma)
-            add_person(page, "Appa", appa)
+            add_person(page, "Mama", mama)
+            add_person(page, "Papa", papa)
             check("home, two people")
-            page.get_by_role("button", name="Amma Sealed", exact=False).click()
+            page.get_by_role("button", name="Mama Sealed", exact=False).click()
             check("unlock sheet")
             sheet = page.locator("dialog[open]")
             sheet.get_by_label("Passphrase", exact=True).fill("definitely not it")
@@ -219,18 +219,18 @@ def run_accessibility(browser: Browser, url: str) -> dict:
             expect(sheet.get_by_role("alert")).to_be_visible()
             check("unlock sheet, wrong passphrase")
             page.keyboard.press("Escape")
-            open_space(page, "Amma", amma)
+            open_space(page, "Mama", mama)
             page.get_by_placeholder("Add something…").fill("Gas cylinder booked")
             page.get_by_placeholder("0.00").fill("950")
             page.get_by_role("button", name="Add to my space").click()
-            leave_for(page, "Appa", "Took 500 from the tin", "500")
+            leave_for(page, "Papa", "Took 500 for the meter token", "500")
             check("open space")
             hand_back(page)
-            open_space(page, "Appa", appa)
+            open_space(page, "Papa", papa)
             check("open space, something arrived")
             hand_back(page)
             page.get_by_role("button", name="Manage").click()
-            page.get_by_role("button", name="Amma Remove", exact=False).click()
+            page.get_by_role("button", name="Mama Remove", exact=False).click()
             check("remove-person sheet")
             results.setdefault("console_errors", []).extend(f"{device_name}/{scheme}: {e}" for e in errors)
             ctx.close()
@@ -262,13 +262,13 @@ def run_large_text(browser: Browser, url: str, scale: int) -> dict:
         if page.evaluate(SIDEWAYS_JS): sideways.append("home")
         a, b = passphrase(), passphrase()
         add_person(page, "Lakshmi Manasa", a)
-        add_person(page, "Appa", b)
+        add_person(page, "Papa", b)
         open_space(page, "Lakshmi Manasa", a)
         page.get_by_placeholder("Add something…").fill("Pay the electricity bill before the fifteenth")
         page.get_by_placeholder("0.00").fill("1250")
         page.get_by_role("button", name="Add to my space").click()
         expect(page.get_by_text("Pay the electricity bill before the fifteenth", exact=True)).to_be_visible()
-        leave_for(page, "Appa", "Milk money is in the tin", "200")
+        leave_for(page, "Papa", "Bread money is in the tin", "200")
         if page.evaluate(SIDEWAYS_JS): sideways.append("open space")
         hand_back(page)
     except Exception as ex:  # noqa: BLE001
@@ -403,33 +403,33 @@ def run_privacy(browser: Browser, url: str) -> dict:
     page.goto(url, wait_until="networkidle")
     a_secret, b_secret = passphrase(), passphrase()
     item_text = f"private item {secrets.token_hex(5)}"
-    note_text = f"left for appa {secrets.token_hex(5)}"
+    note_text = f"left for papa {secrets.token_hex(5)}"
 
-    add_person(page, "Amma", a_secret)
-    add_person(page, "Appa", b_secret)
-    open_space(page, "Amma", a_secret)
+    add_person(page, "Mama", a_secret)
+    add_person(page, "Papa", b_secret)
+    open_space(page, "Mama", a_secret)
     page.get_by_placeholder("Add something…").fill(item_text)
     page.get_by_role("button", name="Add to my space").click()
     expect(page.get_by_text(item_text, exact=True)).to_be_visible()
-    leave_for(page, "Appa", note_text)
+    leave_for(page, "Papa", note_text)
     record("The author cannot see what they left", lambda: note_text not in page.locator("main").inner_text())
 
     dump = page.evaluate(DUMP_DB_JS)
     blob = json.dumps(dump)
     raw_bytes = b"".join(base64.b64decode(m) for m in _b64_values(dump))
     secrets_to_find = {"item text": item_text, "note text": note_text,
-                       "Amma's passphrase": a_secret, "Appa's passphrase": b_secret}
+                       "Mama's passphrase": a_secret, "Papa's passphrase": b_secret}
     for label, value in secrets_to_find.items():
         record(f"No plaintext {label} anywhere in the stored database",
                lambda v=value: v not in blob and v.encode() not in raw_bytes)
 
     hand_back(page)
     record("The recipient is told something is waiting",
-           lambda: _waits_for(page.get_by_role("button", name="Appa Sealed 1 new", exact=False))
-           and page.get_by_role("button", name="Amma Sealed 1 new", exact=False).count() == 0)
-    open_space(page, "Appa", b_secret)
+           lambda: _waits_for(page.get_by_role("button", name="Papa Sealed 1 new", exact=False))
+           and page.get_by_role("button", name="Mama Sealed 1 new", exact=False).count() == 0)
+    open_space(page, "Papa", b_secret)
     record("The recipient can read it, with who left it",
-           lambda: page.get_by_text(note_text, exact=True).is_visible() and page.get_by_text("from Amma", exact=True).is_visible())
+           lambda: page.get_by_text(note_text, exact=True).is_visible() and page.get_by_text("from Mama", exact=True).is_visible())
     record("The recipient does not see the author's own items", lambda: item_text not in page.locator("main").inner_text())
 
     # Simulated hide: the browser reports the page hidden and fires the event.
@@ -444,13 +444,13 @@ def run_privacy(browser: Browser, url: str) -> dict:
     record("Hiding the page seals the space",
            lambda: _waits_for(page.get_by_role("heading", name="Who’s holding the phone?", exact=True)))
 
-    page.get_by_role("button", name="Appa Sealed", exact=False).click()
+    page.get_by_role("button", name="Papa Sealed", exact=False).click()
     sheet = page.locator("dialog[open]")
     sheet.get_by_label("Passphrase", exact=True).fill(a_secret)
     sheet.get_by_role("button", name="Open").click()
     record("Another person's passphrase does not open a space",
            lambda: _waits_for(sheet.get_by_role("alert").filter(has_text="doesn’t open this space"))
-           and page.get_by_role("heading", name="Appa’s space", exact=True).count() == 0)
+           and page.get_by_role("heading", name="Papa’s space", exact=True).count() == 0)
     page.keyboard.press("Escape")
 
     record("Passphrase fields opt out of saving and autofill",
@@ -458,21 +458,21 @@ def run_privacy(browser: Browser, url: str) -> dict:
                 .every(i => i.autocomplete === 'off' && i.hasAttribute('data-1p-ignore'))"""))
 
     page.get_by_role("button", name="Manage").click()
-    page.get_by_role("button", name="Amma Remove", exact=False).click()
+    page.get_by_role("button", name="Mama Remove", exact=False).click()
     sheet = page.locator("dialog[open]")
     record("Removal stays disabled until the name is typed",
            lambda: sheet.get_by_role("button", name="Remove for good").is_disabled())
-    sheet.get_by_label("Type Amma to confirm").fill("amma")
+    sheet.get_by_label("Type Mama to confirm").fill("mama")
     sheet.get_by_role("button", name="Remove for good").click()
-    expect(page.get_by_role("button", name="Amma Sealed", exact=False)).to_have_count(0)
+    expect(page.get_by_role("button", name="Mama Sealed", exact=False)).to_have_count(0)
     after = page.evaluate(DUMP_DB_JS)
     record("Removing a person deletes all of their stored records",
-           lambda: all(p.get("id") != dump_id(dump, "Amma") for p in after["people"])
-           and not any(i.get("personId") == dump_id(dump, "Amma") for i in after["items"]))
+           lambda: all(p.get("id") != dump_id(dump, "Mama") for p in after["people"])
+           and not any(i.get("personId") == dump_id(dump, "Mama") for i in after["items"]))
     record("Removing someone ends Manage mode, so the next tap opens a space",
            lambda: page.get_by_role("button", name="Manage").get_attribute("aria-pressed") == "false"
-           and page.get_by_role("button", name="Appa Sealed", exact=False).count() == 1)
-    open_space(page, "Appa", b_secret)
+           and page.get_by_role("button", name="Papa Sealed", exact=False).count() == 1)
+    open_space(page, "Papa", b_secret)
     record("Removing one person leaves everyone else's space intact",
            lambda: page.get_by_text(note_text, exact=True).is_visible())
     ctx.close()

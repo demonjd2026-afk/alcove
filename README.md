@@ -29,17 +29,23 @@ Built by [Jayanth Dolai](https://www.linkedin.com/in/jayanth-dolai-7b115213a/) f
 
 ## Why
 
-In many homes one phone is shared by the whole family. Phone locks and app lockers are made for one owner. On a shared phone they either lock everyone out, or one PIN everybody knows opens the lot. Research on shared phones in South Asia ([Sambasivan et al., SOUPS 2018](https://www.usenix.org/node/219428); [Ahmed et al., CHI 2019](https://doi.org/10.1145/3290605.3300410)) found that people on shared phones still keep things private, and that they mostly manage it by hiding and deleting.
+On a family phone, the phone in your hand is often not only yours. In a 2018 study in rural north-central Nigeria ([Menson et al., *JMIR mHealth and uHealth*](https://pmc.ncbi.nlm.nih.gov/articles/PMC5856935/)), researchers called 349 programme participants who had said they owned a mobile phone. A quarter of the calls were answered by someone else, and where the relationship was recorded, about half of those were the person's spouse. The authors read this as a sign of how widely phones are shared within households. Research in Bangladesh found the same need: people on shared phones still keep things private, mostly by hiding and deleting ([Ahmed et al., CHI 2019](https://doi.org/10.1145/3290605.3300410)).
 
-Alcove gives each person a space of their own in the phone's browser. Nothing to install, no account, no SIM or email needed, and nothing ever leaves the phone.
+Phone locks and app lockers assume one owner. On a shared phone they either lock everyone out, or one PIN that everybody knows opens everything.
+
+Alcove gives each person on the phone a space of their own, in the browser:
+
+- **Private for each person.** Each space is sealed with that person's passphrase. Nobody else on the phone can open it.
+- **Light on data.** The first visit downloads 171 KB. After that it works with no network at all.
+- **Nothing to install, no account.** Open the link, or add it to the home screen. No sign-up, no email, no phone number, and nothing ever leaves the phone.
 
 ## Try it in a minute
 
 1. Open **[alcove-cyan.vercel.app](https://alcove-cyan.vercel.app)** on a phone (a desktop browser works too).
-2. **Add a person**, say *Amma*, with a passphrase of 8 characters or more.
-3. Tap Amma's tile and unlock. Add a few things: a reminder, an amount saved.
+2. **Add a person**, say *Mama*, with a passphrase of 8 characters or more.
+3. Tap Mama's tile and unlock. Add a few things: *School fees, second term* with *85,000*, or *Buy meter token*.
 4. Tap **Hand back**. The space seals and the screen clears.
-5. Add a second person and, from Amma's space, **leave something for them**. Amma cannot read it back after sending. The new person sees *1 new* on their tile and finds it when they open their space.
+5. Add *Tobi*. From Mama's space, **leave something for Tobi**: *Your transport money is in the drawer*. Mama cannot read it back after sending. Tobi's tile shows *1 new*, and the note is waiting when Tobi opens his space.
 6. Put the tab in the background, or leave it alone for 2 minutes: the open space seals itself.
 7. Turn on airplane mode and reload. After one visit, it all still works offline. You can also add it to your home screen, where it opens like an app.
 
