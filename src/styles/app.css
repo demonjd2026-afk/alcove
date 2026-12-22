@@ -850,6 +850,8 @@ fieldset.field { border: none; padding: 0; }
 .space-who h1 { overflow-wrap: anywhere; }
 .composer { grid-template-columns: minmax(0, 1fr) 7.5rem auto; }
 .composer > * { min-inline-size: 0; }
+/* The text fields may shrink; the Add button keeps a full 48px tap target. */
+.composer > .btn { min-inline-size: 48px; }
 @media (max-width: 30rem) {
   .composer { grid-template-columns: minmax(0, 1fr) 4.75rem auto; }
 }

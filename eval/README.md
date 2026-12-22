@@ -10,7 +10,7 @@ written to either file.
 | `accessibility` | axe-core against WCAG 2.2 AA on 9 screen states × phone and desktop × light and dark; the size of every touch target; console errors |
 | `performance` | Cold loads on a 390×844 phone with a 4× CPU slowdown and a 150 ms, 1.6 Mbit/s connection: LCP, CLS, slowest interaction, bytes transferred |
 | `crypto` | One PBKDF2 guess on one core; time to create a space, to unlock one, and until it is fully on screen |
-| `privacy` | 17 end-to-end checks, including a raw search of the stored database for any plaintext, sealing on hide and on idle, and removal |
+| `privacy` | 18 end-to-end checks, including a raw search of the stored database for any plaintext, sealing on hide and on idle, and removal |
 | `offline` | After one visit with the network then cut: the app opens, a person can be added and opened, an item saved, the font loads, and it all survives going back online |
 | `headers` | The security headers a deployment serves (https URLs only) |
 
