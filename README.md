@@ -1,4 +1,6 @@
-<!-- Demo thumbnail linking to the YouTube video goes here once the video is published. -->
+<p align="center">
+  <a href="https://youtu.be/2tami80Reno"><img src="docs/thumbnail.png" alt="Watch the Alcove demo on YouTube" width="820"></a>
+</p>
 
 <h1 align="center">Alcove</h1>
 
@@ -8,6 +10,7 @@ You can also leave something for someone that even you can't read back.</p>
 
 <p align="center">
   <a href="https://alcove-cyan.vercel.app"><strong>Live app</strong></a> ·
+  <a href="https://youtu.be/2tami80Reno"><strong>Demo video (2:49)</strong></a> ·
   <a href="#try-it-in-a-minute"><strong>Try it</strong></a> ·
   <a href="#how-it-works"><strong>How it works</strong></a> ·
   <a href="eval/RESULTS.md"><strong>Measured results</strong></a> ·
@@ -17,6 +20,7 @@ You can also leave something for someone that even you can't read back.</p>
 <p align="center">
   <a href="https://github.com/demonjd2026-afk/alcove/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/demonjd2026-afk/alcove/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://alcove-cyan.vercel.app"><img alt="Live app on Vercel" src="https://img.shields.io/badge/live%20app-Vercel-000000?logo=vercel&logoColor=white"></a>
+  <a href="https://youtu.be/2tami80Reno"><img alt="Demo video on YouTube" src="https://img.shields.io/badge/demo%20video-YouTube-FF0000?logo=youtube&logoColor=white"></a>
   <img alt="Node 22+" src="https://img.shields.io/badge/node-22%2B-brightgreen">
   <img alt="24 unit tests" src="https://img.shields.io/badge/unit%20tests-24-2f9e44">
   <a href="eval/RESULTS.md"><img alt="WCAG 2.2 AA: 0 violations across 36 screen states" src="https://img.shields.io/badge/WCAG%202.2%20AA-0%20violations%20%2F%2036%20states-1f6b4a"></a>
@@ -26,6 +30,10 @@ You can also leave something for someone that even you can't read back.</p>
 </p>
 
 Built by [Jayanth Dolai](https://www.linkedin.com/in/jayanth-dolai-7b115213a/) for the **Plus Hackathon** on Devpost. All the code in this repository was written during the hackathon.
+
+## Demo video
+
+**[▶ Watch on YouTube (2:49)](https://youtu.be/2tami80Reno)**: Mama and Tobi share one phone. Each gets a sealed space, Mama leaves Tobi a note she can't read back, the phone is handed back and seals, Tobi finds the note, and then the code, the measured results and the limits.
 
 ## Why
 
