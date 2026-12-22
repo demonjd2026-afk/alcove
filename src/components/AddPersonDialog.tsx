@@ -61,6 +61,11 @@ interface Props {
 
 export default function AddPersonDialog({ open, existing, onClose, onAdded }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  // A dialog's close event is queued, not immediate. If the sheet is reopened
+  // before it arrives, the stale event must not close the new one.
+  const closedForReal = () => {
+    if (!ref.current?.open) onClose();
+  };
   const nameRef = useRef<HTMLInputElement>(null);
   const id = useId();
   const [name, setName] = useState('');
@@ -82,9 +87,10 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
       setError(null);
       setHue(mostDistinctHue(existing.map((p) => p.hue)));
       dialog.showModal();
-      // The dialog stays mounted while closed, so focus has to be placed when
-      // it opens rather than relying on autoFocus at mount.
-      requestAnimationFrame(() => nameRef.current?.focus());
+      // Focus synchronously, as the sheet opens. Deferring it (to a later frame)
+      // can pull focus out of a field someone is already typing in, and put a
+      // passphrase into the plain-text Name field.
+      nameRef.current?.focus();
     } else if (!open && dialog.open) {
       dialog.close();
     }
@@ -128,7 +134,7 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
   }
 
   return (
-    <dialog ref={ref} className="sheet" aria-labelledby={`${id}-title`} onClose={onClose} onCancel={onClose}>
+    <dialog ref={ref} className="sheet" aria-labelledby={`${id}-title`} onClose={closedForReal} onCancel={onClose}>
       <form className="sheet-body glass" onSubmit={submit} noValidate autoComplete="off">
         <div className="sheet-head">
           <div>

@@ -29,7 +29,7 @@ export default function Hero({ onAdd }: { onAdd: () => void }) {
           How it works <Icon name="arrowRight" size={18} />
         </a>
       </motion.div>
-      <motion.ul className="spec" aria-label="How your space is protected" variants={rise} initial="hidden" animate="show" custom={4}>
+      <motion.ul className="spec" aria-label="How your space is protected" tabIndex={0} variants={rise} initial="hidden" animate="show" custom={4}>
         <li>AES-256-GCM</li>
         <li>ECDH P-256</li>
         <li>PBKDF2 · 310k</li>

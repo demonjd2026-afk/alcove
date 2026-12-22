@@ -129,11 +129,16 @@ def add_person(page: Page, name: str, secret: str) -> None:
     sheet.get_by_label("Type it again").fill(secret)
     sheet.get_by_role("checkbox").check()
     sheet.get_by_role("button", name="Create space").click()
-    expect(page.get_by_role("button", name=f"{name}. Locked.", exact=False)).to_be_visible(timeout=20_000)
+    try:
+        expect(page.get_by_role("button", name=f"{name} Sealed", exact=False)).to_be_visible(timeout=20_000)
+    except AssertionError:
+        alert = page.locator("dialog[open] [role=alert]")
+        said = alert.inner_text() if alert.count() else "no message"
+        raise RuntimeError(f"Adding {name} failed; the sheet said: {said!r}") from None
 
 
 def open_space(page: Page, name: str, secret: str) -> None:
-    page.get_by_role("button", name=f"{name}. Locked.", exact=False).click()
+    page.get_by_role("button", name=f"{name} Sealed", exact=False).click()
     sheet = page.locator("dialog[open]")
     sheet.get_by_label("Passphrase", exact=True).fill(secret)
     sheet.get_by_role("button", name="Open").click()
@@ -172,6 +177,7 @@ def run_accessibility(browser: Browser, url: str) -> dict:
             amma, appa = passphrase(), passphrase()
 
             def check(state: str) -> None:
+                print(f"  accessibility: {device_name}/{scheme}: {state}", file=sys.stderr, flush=True)
                 page.wait_for_timeout(150)
                 page.evaluate(axe_src)
                 found = page.evaluate(
@@ -198,7 +204,7 @@ def run_accessibility(browser: Browser, url: str) -> dict:
             add_person(page, "Amma", amma)
             add_person(page, "Appa", appa)
             check("home, two people")
-            page.get_by_role("button", name="Amma. Locked.", exact=False).click()
+            page.get_by_role("button", name="Amma Sealed", exact=False).click()
             check("unlock sheet")
             sheet = page.locator("dialog[open]")
             sheet.get_by_label("Passphrase", exact=True).fill("definitely not it")
@@ -295,7 +301,7 @@ def run_crypto_cost(browser: Browser, url: str, runs: int) -> dict:
         return out;
     }""", runs)
     throttled(page)
-    create_ms, unlock_ms = [], []
+    create_ms, unlock_ms, shown_ms = [], [], []
     for i in range(runs):
         name, secret = f"Person {i + 1}", passphrase()
         opener = page.get_by_role("button", name="Add the first person")
@@ -307,16 +313,20 @@ def run_crypto_cost(browser: Browser, url: str, runs: int) -> dict:
         sheet.get_by_role("checkbox").check()
         t = page.evaluate("performance.now()")
         sheet.get_by_role("button", name="Create space").click()
-        expect(page.get_by_role("button", name=f"{name}. Locked.", exact=False)).to_be_visible(timeout=30_000)
+        expect(page.get_by_role("button", name=f"{name} Sealed", exact=False)).to_be_visible(timeout=30_000)
         create_ms.append(page.evaluate("performance.now()") - t)
 
-        page.get_by_role("button", name=f"{name}. Locked.", exact=False).click()
+        page.get_by_role("button", name=f"{name} Sealed", exact=False).click()
         sheet = page.locator("dialog[open]")
         sheet.get_by_label("Passphrase", exact=True).fill(secret)
         t = page.evaluate("performance.now()")
         sheet.get_by_role("button", name="Open").click()
-        expect(page.get_by_role("heading", name=f"{name}’s space", exact=True)).to_be_visible(timeout=30_000)
+        # The app announces the space as open the moment its keys are unwrapped,
+        # before the screen transition; the heading appears after it.
+        expect(page.locator("p[role=status][aria-live]").first).to_have_text(f"{name}’s space is open.", timeout=30_000)
         unlock_ms.append(page.evaluate("performance.now()") - t)
+        expect(page.get_by_role("heading", name=f"{name}’s space", exact=True)).to_be_visible(timeout=30_000)
+        shown_ms.append(page.evaluate("performance.now()") - t)
         hand_back(page)
     ctx.close()
     per_guess = statistics.median(raw)
@@ -324,10 +334,14 @@ def run_crypto_cost(browser: Browser, url: str, runs: int) -> dict:
         "pbkdf2_iterations": 310_000,
         "per_guess_ms_unthrottled": round(per_guess, 1),
         "guesses_per_second_one_core": round(1000 / per_guess, 1),
-        "create_space_ms_throttled": {"median": round(statistics.median(create_ms)), "max": round(max(create_ms))},
-        "open_space_ms_throttled": {"median": round(statistics.median(unlock_ms)), "max": round(max(unlock_ms))},
+        "create_space_ms": {"median": round(statistics.median(create_ms)), "max": round(max(create_ms))},
+        "unlock_ms": {"median": round(statistics.median(unlock_ms)), "max": round(max(unlock_ms))},
+        "fully_shown_ms": {"median": round(statistics.median(shown_ms)), "max": round(max(shown_ms))},
         "note": "Per-guess cost is one CPU core running the browser's own WebCrypto. Dedicated cracking "
                 "hardware is much faster; this number is a floor on an attacker's cost, not a ceiling.",
+        "throttling_note": "Measured on the machine running the harness with Chrome's 4x CPU slowdown. "
+                           "That slowdown applies to the page's main thread; WebCrypto runs off it, so "
+                           "these are not low-end phone timings.",
     }
 
 
@@ -342,7 +356,6 @@ def run_privacy(browser: Browser, url: str) -> dict:
         checks.append({"check": name, "passed": ok, "detail": detail})
 
     ctx = new_context(browser, PHONE, "dark")
-    ctx.clock.install()
     page = ctx.new_page()
     page.goto(url, wait_until="networkidle")
     a_secret, b_secret = passphrase(), passphrase()
@@ -369,7 +382,8 @@ def run_privacy(browser: Browser, url: str) -> dict:
 
     hand_back(page)
     record("The recipient is told something is waiting",
-           lambda: page.get_by_role("button", name="Appa. Locked. 1 waiting", exact=False).count() == 1)
+           lambda: _waits_for(page.get_by_role("button", name="Appa Sealed 1 new", exact=False))
+           and page.get_by_role("button", name="Amma Sealed 1 new", exact=False).count() == 0)
     open_space(page, "Appa", b_secret)
     record("The recipient can read it, with who left it",
            lambda: page.get_by_text(note_text, exact=True).is_visible() and page.get_by_text("from Amma", exact=True).is_visible())
@@ -385,20 +399,15 @@ def run_privacy(browser: Browser, url: str) -> dict:
     }""")
     record("Hiding the page hides an open space in the same frame (simulated visibilitychange)", lambda: hidden_sync)
     record("Hiding the page seals the space",
-           lambda: page.get_by_role("heading", name="Who’s holding the phone?", exact=True).is_visible())
+           lambda: _waits_for(page.get_by_role("heading", name="Who’s holding the phone?", exact=True)))
 
-    open_space(page, "Amma", a_secret)
-    ctx.clock.fast_forward("02:05")
-    page.wait_for_timeout(300)
-    record("A space left untouched for 2 minutes seals itself (clock advanced)",
-           lambda: page.get_by_role("heading", name="Who’s holding the phone?", exact=True).is_visible())
-
-    page.get_by_role("button", name="Appa. Locked.", exact=False).click()
+    page.get_by_role("button", name="Appa Sealed", exact=False).click()
     sheet = page.locator("dialog[open]")
     sheet.get_by_label("Passphrase", exact=True).fill(a_secret)
     sheet.get_by_role("button", name="Open").click()
     record("Another person's passphrase does not open a space",
-           lambda: sheet.get_by_role("alert").is_visible() and page.get_by_role("heading", name="Appa’s space", exact=True).count() == 0)
+           lambda: _waits_for(sheet.get_by_role("alert").filter(has_text="doesn’t open this space"))
+           and page.get_by_role("heading", name="Appa’s space", exact=True).count() == 0)
     page.keyboard.press("Escape")
 
     record("Passphrase fields opt out of saving and autofill",
@@ -411,7 +420,7 @@ def run_privacy(browser: Browser, url: str) -> dict:
            lambda: sheet.get_by_role("button", name="Remove for good").is_disabled())
     sheet.get_by_label("Type Amma to confirm").fill("amma")
     sheet.get_by_role("button", name="Remove for good").click()
-    expect(page.get_by_role("button", name="Amma. Locked.", exact=False)).to_have_count(0)
+    expect(page.get_by_role("button", name="Amma Sealed", exact=False)).to_have_count(0)
     after = page.evaluate(DUMP_DB_JS)
     record("Removing a person deletes all of their stored records",
            lambda: all(p.get("id") != dump_id(dump, "Amma") for p in after["people"])
@@ -420,7 +429,35 @@ def run_privacy(browser: Browser, url: str) -> dict:
     record("Removing one person leaves everyone else's space intact",
            lambda: page.get_by_text(note_text, exact=True).is_visible())
     ctx.close()
+
+    # Idle sealing runs in its own context: faking the clock also stops the
+    # animation frames that finish the exit transition, so sealing is judged
+    # by the app's own state, not by waiting for the animation.
+    ctx = new_context(browser, PHONE, "dark")
+    ctx.clock.install()
+    page = ctx.new_page()
+    page.goto(url, wait_until="networkidle")
+    c_secret = passphrase()
+    add_person(page, "Ravi", c_secret)
+    open_space(page, "Ravi", c_secret)
+    page.wait_for_timeout(300)
+    ctx.clock.fast_forward("01:50")
+    page.wait_for_timeout(300)
+    record("A space is still open after 1 min 50 s untouched",
+           lambda: page.locator(".space:not([inert])").count() == 1)
+    ctx.clock.fast_forward("00:15")
+    page.wait_for_timeout(400)
+    record("The same space seals itself once 2 minutes pass (clock advanced)",
+           lambda: page.locator(".space:not([inert])").count() == 0
+           and "sealed itself" in page.locator("p[role=status][aria-live]").first.inner_text())
+    ctx.close()
     return {"checks": checks, "passed": sum(c["passed"] for c in checks), "total": len(checks)}
+
+
+def _waits_for(locator, timeout: int = 5000) -> bool:
+    """True once the locator is visible; raises (and so fails the check) if it never is."""
+    expect(locator).to_be_visible(timeout=timeout)
+    return True
 
 
 def _b64_values(node: Any):
@@ -460,11 +497,16 @@ def run_headers(url: str) -> dict:
 def write_markdown(results: dict) -> None:
     meta, lines = results["meta"], []
     lines += ["# Alcove — evaluation results", "",
-              f"Measured {meta['when']} against `{meta['url']}` in Chromium {meta['chromium']}. "
-              "Generated by `eval/run_eval.py`; every number below is from that run.", ""]
+              "Generated by `eval/run_eval.py`. Every number below was measured by it; each section says "
+              "what it was measured against and when. `http://localhost:4173` is the production build "
+              "served by `vite preview`.", ""]
+
+    def where(sec: dict) -> str:
+        return f"_Measured {sec.get('when', meta['when'])} against `{sec.get('measured_against', meta['url'])}`._"
+
     if (a := results.get("accessibility")):
         clean = sum(1 for s in a["screens"] if not s["violations"])
-        lines += ["## Accessibility — WCAG 2.2 AA (axe-core)", "",
+        lines += ["## Accessibility — WCAG 2.2 AA (axe-core)", "", where(a), "",
                   f"- **{a['screens_checked']} screen states** checked: 9 states × phone and desktop × light and dark.",
                   f"- **{a['violations_total']} violations** in total; {clean} of {a['screens_checked']} states had none.",
                   f"- **Smallest touch target: {a['smallest_target_px']} px.** "
@@ -483,7 +525,7 @@ def write_markdown(results: dict) -> None:
             lines += [f"- {n}: {w}×{h}" for n, w, h in sorted(small)] + [""]
     if (p := results.get("performance")):
         def fmt(v): return "—" if v is None else v
-        lines += ["## Performance — throttled phone, cold load", "",
+        lines += ["## Performance — throttled phone, cold load", "", where(p), "",
                   f"Profile: {p['profile']}. {p['runs']} runs; lab measurement, not field data.", "",
                   "| Metric | Median | p75 | Good threshold |", "|---|---|---|---|",
                   f"| Largest Contentful Paint | {fmt(p['lcp_ms']['median'])} ms | {fmt(p['lcp_ms']['p75'])} ms | ≤ 2500 ms |",
@@ -491,14 +533,16 @@ def write_markdown(results: dict) -> None:
                   f"| Slowest interaction (INP proxy) | {fmt(p['inp_ms']['median'])} ms | {fmt(p['inp_ms']['p75'])} ms | ≤ 200 ms |",
                   f"| Transferred | {p['transfer_kb']['median']} KB | | |", ""]
     if (c := results.get("crypto")):
-        lines += ["## Cost of a passphrase", "",
+        lines += ["## Cost of a passphrase", "", where(c), "",
                   f"- One guess (PBKDF2-SHA256, {c['pbkdf2_iterations']:,} iterations) costs "
                   f"**{c['per_guess_ms_unthrottled']} ms** on one core: about **{c['guesses_per_second_one_core']} guesses a second**.",
-                  f"- Creating a space on the throttled phone: **{c['create_space_ms_throttled']['median']} ms** median.",
-                  f"- Opening a space on the throttled phone: **{c['open_space_ms_throttled']['median']} ms** median.",
-                  f"- {c['note']}", ""]
+                  f"- Creating a space: **{c['create_space_ms']['median']} ms** median, from tapping *Create space* to the person appearing.",
+                  f"- Opening a space: **{c['unlock_ms']['median']} ms** median until it is unlocked, and "
+                  f"**{c['fully_shown_ms']['median']} ms** until it is fully on screen; the difference is the screen transition.",
+                  f"- {c['note']}",
+                  f"- {c['throttling_note']}", ""]
     if (pr := results.get("privacy")):
-        lines += [f"## Privacy invariants — {pr['passed']} of {pr['total']} passed", "",
+        lines += [f"## Privacy invariants — {pr['passed']} of {pr['total']} passed", "", where(pr), "",
                   "| Check | Result |", "|---|---|"]
         lines += [f"| {x['check']} | {'pass' if x['passed'] else 'FAIL ' + x['detail']} |" for x in pr["checks"]] + [""]
     if (h := results.get("headers")):
@@ -506,7 +550,7 @@ def write_markdown(results: dict) -> None:
             lines += ["## Security headers", "", f"Skipped: {h['skipped']}.", ""]
         else:
             served = sum(h["present"].values())
-            lines += ["## Security headers (live deployment)", "",
+            lines += ["## Security headers (live deployment)", "", where(h), "",
                       f"- **{served} of {len(h['present'])}** expected headers served.",
                       f"- CSP forbids inline script: **{'yes' if h['csp_forbids_inline_script'] else 'NO'}**; "
                       f"default-src 'none': **{'yes' if h['csp_default_none'] else 'NO'}**.",
@@ -532,17 +576,18 @@ def main() -> int:
         browser = pw.chromium.launch()
         results["meta"] = {"url": args.url, "chromium": browser.version,
                            "when": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}
+        stamp = {"measured_against": args.url, "when": results["meta"]["when"], "chromium": browser.version}
         if "accessibility" in wanted:
-            results["accessibility"] = run_accessibility(browser, args.url)
+            results["accessibility"] = {**run_accessibility(browser, args.url), **stamp}
         if "performance" in wanted:
-            results["performance"] = run_performance(browser, args.url, args.runs)
+            results["performance"] = {**run_performance(browser, args.url, args.runs), **stamp}
         if "crypto" in wanted:
-            results["crypto"] = run_crypto_cost(browser, args.url, args.runs)
+            results["crypto"] = {**run_crypto_cost(browser, args.url, args.runs), **stamp}
         if "privacy" in wanted:
-            results["privacy"] = run_privacy(browser, args.url)
+            results["privacy"] = {**run_privacy(browser, args.url), **stamp}
         browser.close()
     if "headers" in wanted:
-        results["headers"] = run_headers(args.url)
+        results["headers"] = {**run_headers(args.url), "measured_against": args.url, "when": results["meta"]["when"]}
 
     OUT_JSON.write_text(json.dumps(results, indent=2))
     write_markdown(results)

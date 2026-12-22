@@ -162,6 +162,7 @@
 }
 
 .icon-btn {
+  flex: none;
   display: inline-grid;
   place-items: center;
   inline-size: var(--tap);
@@ -265,6 +266,7 @@
   justify-content: center;
   gap: var(--s-2);
   min-block-size: var(--tap);
+  min-inline-size: var(--tap);
   padding-inline: var(--s-5);
   border-radius: var(--r-full);
   font-weight: 600;

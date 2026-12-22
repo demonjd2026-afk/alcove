@@ -1,16 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import Hero from './components/Hero';
 import Steps from './components/Steps';
-import PeoplePanel, { type PersonRow } from './components/PeoplePanel';
+import PeoplePanel from './components/PeoplePanel';
+import { loadRoster, STORAGE_UNAVAILABLE, type InitialRoster, type PersonRow } from './domain/roster';
 import AddPersonDialog from './components/AddPersonDialog';
 import UnlockDialog from './components/UnlockDialog';
 import SpaceView from './components/SpaceView';
 import RemovePersonDialog from './components/RemovePersonDialog';
-import { people as peopleStore } from './data/db';
-import { countWaiting, collectWaiting, type Item } from './domain/space';
+import { collectWaiting, type Item } from './domain/space';
 import { useAutoLock } from './hooks/useAutoLock';
 import type { OpenSpace, PersonRecord } from './crypto/identity';
 
@@ -20,9 +20,9 @@ interface Opened {
   arrived: Item[];
 }
 
-export default function App() {
-  const [rows, setRows] = useState<PersonRow[] | null>(null);
-  const [failure, setFailure] = useState<string | null>(null);
+export default function App({ initial }: { initial: InitialRoster }) {
+  const [rows, setRows] = useState<PersonRow[] | null>(initial.rows);
+  const [failure, setFailure] = useState<string | null>(initial.failure);
   const [adding, setAdding] = useState(false);
   const [unlocking, setUnlocking] = useState<PersonRecord | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
@@ -32,20 +32,11 @@ export default function App() {
 
   const load = useCallback(async () => {
     try {
-      const records = await peopleStore.all();
-      const next = await Promise.all(
-        records.map(async (person) => ({ person, waiting: await countWaiting(person.id) })),
-      );
-      next.sort((a, b) => a.person.createdAt - b.person.createdAt);
-      setRows(next);
+      setRows(await loadRoster());
     } catch {
-      setFailure('This browser won’t let Alcove store anything on the device, so it can’t keep a space here.');
+      setFailure(STORAGE_UNAVAILABLE);
     }
   }, []);
-
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   const seal = useCallback(
     (why: 'handback' | 'hidden' | 'idle') => {

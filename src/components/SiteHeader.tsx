@@ -5,7 +5,7 @@ export default function SiteHeader() {
   return (
     <header className="site-header">
       <div className="frame">
-        <a className="brand" href="/" aria-label="Alcove, home">
+        <a className="brand" href="/">
           <BrandMark className="brand-mark" />
           <span className="brand-text">
             <span className="brand-name">

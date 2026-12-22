@@ -1,0 +1,500 @@
+{
+  "meta": {
+    "url": "https://alcove-cyan.vercel.app",
+    "chromium": "161.0.8219.4",
+    "when": "2026-12-22 05:19 UTC"
+  },
+  "accessibility": {
+    "screens": [
+      {
+        "device": "phone",
+        "theme": "dark",
+        "state": "home, nobody yet",
+        "violations": [],
+        "targets_checked": 6,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "dark",
+        "state": "add-person sheet",
+        "violations": [],
+        "targets_checked": 21,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "dark",
+        "state": "add-person sheet showing an error",
+        "violations": [],
+        "targets_checked": 21,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "dark",
+        "state": "home, two people",
+        "violations": [],
+        "targets_checked": 10,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "dark",
+        "state": "unlock sheet",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "dark",
+        "state": "unlock sheet, wrong passphrase",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "dark",
+        "state": "open space",
+        "violations": [],
+        "targets_checked": 13,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "dark",
+        "state": "open space, something arrived",
+        "violations": [],
+        "targets_checked": 13,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "dark",
+        "state": "remove-person sheet",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "light",
+        "state": "home, nobody yet",
+        "violations": [],
+        "targets_checked": 6,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "light",
+        "state": "add-person sheet",
+        "violations": [],
+        "targets_checked": 21,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "light",
+        "state": "add-person sheet showing an error",
+        "violations": [],
+        "targets_checked": 21,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "light",
+        "state": "home, two people",
+        "violations": [],
+        "targets_checked": 10,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "light",
+        "state": "unlock sheet",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "light",
+        "state": "unlock sheet, wrong passphrase",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "light",
+        "state": "open space",
+        "violations": [],
+        "targets_checked": 13,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "light",
+        "state": "open space, something arrived",
+        "violations": [],
+        "targets_checked": 13,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "phone",
+        "theme": "light",
+        "state": "remove-person sheet",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "dark",
+        "state": "home, nobody yet",
+        "violations": [],
+        "targets_checked": 7,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "dark",
+        "state": "add-person sheet",
+        "violations": [],
+        "targets_checked": 22,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "dark",
+        "state": "add-person sheet showing an error",
+        "violations": [],
+        "targets_checked": 22,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "dark",
+        "state": "home, two people",
+        "violations": [],
+        "targets_checked": 11,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "dark",
+        "state": "unlock sheet",
+        "violations": [],
+        "targets_checked": 15,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "dark",
+        "state": "unlock sheet, wrong passphrase",
+        "violations": [],
+        "targets_checked": 15,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "dark",
+        "state": "open space",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "dark",
+        "state": "open space, something arrived",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "dark",
+        "state": "remove-person sheet",
+        "violations": [],
+        "targets_checked": 15,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "light",
+        "state": "home, nobody yet",
+        "violations": [],
+        "targets_checked": 7,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "light",
+        "state": "add-person sheet",
+        "violations": [],
+        "targets_checked": 22,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "light",
+        "state": "add-person sheet showing an error",
+        "violations": [],
+        "targets_checked": 22,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "light",
+        "state": "home, two people",
+        "violations": [],
+        "targets_checked": 11,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "light",
+        "state": "unlock sheet",
+        "violations": [],
+        "targets_checked": 15,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "light",
+        "state": "unlock sheet, wrong passphrase",
+        "violations": [],
+        "targets_checked": 15,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "light",
+        "state": "open space",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "light",
+        "state": "open space, something arrived",
+        "violations": [],
+        "targets_checked": 14,
+        "smallest_target": 48,
+        "below_44": []
+      },
+      {
+        "device": "desktop",
+        "theme": "light",
+        "state": "remove-person sheet",
+        "violations": [],
+        "targets_checked": 15,
+        "smallest_target": 48,
+        "below_44": []
+      }
+    ],
+    "violations_total": 0,
+    "targets": [],
+    "console_errors": [],
+    "screens_checked": 36,
+    "smallest_target_px": 48,
+    "targets_below_wcag_aa": 0,
+    "measured_against": "http://localhost:4173",
+    "when": "2026-12-22 05:18 UTC",
+    "chromium": "161.0.8219.4"
+  },
+  "privacy": {
+    "checks": [
+      {
+        "check": "The author cannot see what they left",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "No plaintext item text anywhere in the stored database",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "No plaintext note text anywhere in the stored database",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "No plaintext Amma's passphrase anywhere in the stored database",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "No plaintext Appa's passphrase anywhere in the stored database",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "The recipient is told something is waiting",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "The recipient can read it, with who left it",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "The recipient does not see the author's own items",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Hiding the page hides an open space in the same frame (simulated visibilitychange)",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Hiding the page seals the space",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Another person's passphrase does not open a space",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Passphrase fields opt out of saving and autofill",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Removal stays disabled until the name is typed",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Removing a person deletes all of their stored records",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Removing one person leaves everyone else's space intact",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "A space is still open after 1 min 50 s untouched",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "The same space seals itself once 2 minutes pass (clock advanced)",
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "passed": 17,
+    "total": 17,
+    "measured_against": "http://localhost:4173",
+    "when": "2026-12-22 05:18 UTC",
+    "chromium": "161.0.8219.4"
+  },
+  "performance": {
+    "runs": 5,
+    "profile": "390x844 phone, 4x CPU slowdown, 150 ms RTT, 1.6 Mbit/s down, cache disabled",
+    "lcp_ms": {
+      "median": 1088,
+      "p75": 1092
+    },
+    "cls": {
+      "median": 0,
+      "p75": 0
+    },
+    "inp_ms": {
+      "median": 56,
+      "p75": 56
+    },
+    "transfer_kb": {
+      "median": 122.8
+    },
+    "requests": 5,
+    "measured_against": "http://localhost:4173",
+    "when": "2026-12-22 05:19 UTC",
+    "chromium": "161.0.8219.4"
+  },
+  "crypto": {
+    "pbkdf2_iterations": 310000,
+    "per_guess_ms_unthrottled": 26.4,
+    "guesses_per_second_one_core": 37.9,
+    "create_space_ms": {
+      "median": 90,
+      "max": 208
+    },
+    "unlock_ms": {
+      "median": 120,
+      "max": 126
+    },
+    "fully_shown_ms": {
+      "median": 434,
+      "max": 439
+    },
+    "note": "Per-guess cost is one CPU core running the browser's own WebCrypto. Dedicated cracking hardware is much faster; this number is a floor on an attacker's cost, not a ceiling.",
+    "throttling_note": "Measured on the machine running the harness with Chrome's 4x CPU slowdown. That slowdown applies to the page's main thread; WebCrypto runs off it, so these are not low-end phone timings.",
+    "measured_against": "http://localhost:4173",
+    "when": "2026-12-22 05:19 UTC",
+    "chromium": "161.0.8219.4"
+  },
+  "headers": {
+    "present": {
+      "content-security-policy": true,
+      "x-content-type-options": true,
+      "x-frame-options": true,
+      "referrer-policy": true,
+      "cross-origin-opener-policy": true,
+      "cross-origin-resource-policy": true,
+      "permissions-policy": true,
+      "strict-transport-security": true
+    },
+    "csp_forbids_inline_script": true,
+    "csp_default_none": true,
+    "page_has_inline_script": false,
+    "measured_against": "https://alcove-cyan.vercel.app",
+    "when": "2026-12-22 05:19 UTC"
+  }
+}

@@ -14,7 +14,7 @@ const STEPS: { icon: IconName; title: string; body: string; feature?: boolean }[
 
 export default function Steps() {
   return (
-    <section id="how" className="steps" aria-labelledby="how-title">
+    <section id="how" className="steps" aria-labelledby="how-title" tabIndex={0}>
       <h2 id="how-title" className="sr-only">How it works</h2>
       {STEPS.map((s, i) => (
         <article key={s.title} className={`step glass${s.feature ? ' feature' : ''}`}>

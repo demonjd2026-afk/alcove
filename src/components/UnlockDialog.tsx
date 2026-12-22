@@ -17,6 +17,11 @@ interface Props {
 
 export default function UnlockDialog({ person, onClose, onOpened }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
+  // A dialog's close event is queued, not immediate. If the sheet is reopened
+  // before it arrives, the stale event must not close the new one.
+  const closedForReal = () => {
+    if (!ref.current?.open) onClose();
+  };
   const inputRef = useRef<HTMLInputElement>(null);
   const id = useId();
   const [pass, setPass] = useState('');
@@ -31,7 +36,7 @@ export default function UnlockDialog({ person, onClose, onOpened }: Props) {
       setPass('');
       setError(null);
       dialog.showModal();
-      requestAnimationFrame(() => inputRef.current?.focus());
+      inputRef.current?.focus();
     } else if (!person && dialog.open) {
       dialog.close();
     }
@@ -72,7 +77,7 @@ export default function UnlockDialog({ person, onClose, onOpened }: Props) {
           setError('That passphrase doesn’t open this space.');
         }
         setPass('');
-        requestAnimationFrame(() => inputRef.current?.focus());
+        inputRef.current?.focus();
       } else {
         setError('Something went wrong opening this space. Nothing was changed.');
       }
@@ -85,7 +90,7 @@ export default function UnlockDialog({ person, onClose, onOpened }: Props) {
   const waitLeft = Math.ceil(blockedFor / 1000);
 
   return (
-    <dialog ref={ref} className="sheet" aria-labelledby={`${id}-title`} onClose={onClose} onCancel={onClose}>
+    <dialog ref={ref} className="sheet" aria-labelledby={`${id}-title`} onClose={closedForReal} onCancel={onClose}>
       <form className="sheet-body glass unlock" onSubmit={submit} noValidate autoComplete="off" style={hueStyle}>
         <div className="sheet-head">
           <div className="unlock-who">

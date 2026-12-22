@@ -2,11 +2,8 @@ import { AnimatePresence, motion } from 'motion/react';
 import Icon from './Icon';
 import AlcoveArt from './AlcoveArt';
 import type { PersonRecord } from '../crypto/identity';
+import type { PersonRow } from '../domain/roster';
 
-export interface PersonRow {
-  person: PersonRecord;
-  waiting: number;
-}
 
 interface Props {
   rows: PersonRow[] | null;
@@ -58,16 +55,19 @@ export default function PeoplePanel({ rows, failure, onAdd, onPick, onRemove }: 
                   className="person"
                   style={{ '--hue': String(person.hue) } as React.CSSProperties}
                   onClick={() => onPick(person)}
-                  aria-label={`${person.name}. Locked.${waiting ? ` ${waiting} waiting to be opened.` : ''} Open space.`}
                 >
                   <motion.span layoutId={`glyph-${person.id}`} className="glyph" aria-hidden="true">
                     {person.name.slice(0, 1).toUpperCase()}
                   </motion.span>
-                  <span className="who" aria-hidden="true">
+                  <span className="who">
                     <span className="name">{person.name}</span>
                     <span className="state"><Icon name="lock" size={13} /> Sealed</span>
                   </span>
-                  {waiting > 0 && <span className="waiting" aria-hidden="true">{waiting} new</span>}
+                  {waiting > 0 && (
+                    <span className="waiting">
+                      {waiting} new<span className="sr-only">, waiting to be opened</span>
+                    </span>
+                  )}
                 </button>
                 <button
                   type="button"
