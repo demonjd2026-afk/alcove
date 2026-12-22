@@ -58,7 +58,7 @@ It uses only the browser's own WebCrypto: no crypto library, no backend, no anal
 
 ## Measured, not claimed
 
-Every number here comes from [`eval/run_eval.py`](eval/run_eval.py), a Python + Playwright harness that drives the real screens in Chromium. The full output is in [`eval/RESULTS.md`](eval/RESULTS.md).
+Every number here comes from [`eval/run_eval.py`](eval/run_eval.py), a Python + Playwright harness that drives the real screens in Chromium, run against the live site. The full output is in [`eval/RESULTS.md`](eval/RESULTS.md).
 
 | What | Result |
 |---|---|
@@ -66,8 +66,8 @@ Every number here comes from [`eval/run_eval.py`](eval/run_eval.py), a Python + 
 | Smallest touch target | **48 px** (WCAG 2.2 minimum: 24 px) |
 | Privacy checks, including a raw search of the database for any plaintext | **18 of 18** |
 | Offline after one visit: open, add a person, add an item, back online | **7 of 7** |
-| Cold load on a throttled phone (4× CPU, 1.6 Mbit/s) | LCP **1.34 s** · CLS **0** · slowest interaction **72 ms** · **166 KB** |
-| Cost of one passphrase guess (PBKDF2, one core) | **30.5 ms**, about 33 guesses a second |
+| Cold load of the live site on a throttled phone (4× CPU, 1.6 Mbit/s) | LCP **1.47 s** · CLS **0** · slowest interaction **72 ms** · **171 KB** |
+| Cost of one passphrase guess (PBKDF2, one core) | **25.6 ms**, about 39 guesses a second |
 | Security headers on the live site | **8 of 8** |
 | Unit tests · `npm audit` | **24 passed** · **0 vulnerabilities** |
 

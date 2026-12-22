@@ -1,8 +1,8 @@
 {
   "meta": {
-    "url": "http://localhost:4173",
+    "url": "https://alcove-cyan.vercel.app",
     "chromium": "161.0.8219.4",
-    "when": "2026-12-22 08:26 UTC"
+    "when": "2026-12-22 08:39 UTC"
   },
   "privacy": {
     "checks": [
@@ -99,8 +99,8 @@
     ],
     "passed": 18,
     "total": 18,
-    "measured_against": "http://localhost:4173",
-    "when": "2026-12-22 07:42 UTC",
+    "measured_against": "https://alcove-cyan.vercel.app",
+    "when": "2026-12-22 08:39 UTC",
     "chromium": "161.0.8219.4"
   },
   "accessibility": {
@@ -442,16 +442,16 @@
     "screens_checked": 36,
     "smallest_target_px": 48,
     "targets_below_wcag_aa": 0,
-    "measured_against": "http://localhost:4173",
-    "when": "2026-12-22 08:26 UTC",
+    "measured_against": "https://alcove-cyan.vercel.app",
+    "when": "2026-12-22 08:38 UTC",
     "chromium": "161.0.8219.4"
   },
   "performance": {
     "runs": 5,
     "profile": "390x844 phone, 4x CPU slowdown, 150 ms RTT, 1.6 Mbit/s down, cache disabled",
     "lcp_ms": {
-      "median": 1344,
-      "p75": 1348
+      "median": 1468,
+      "p75": 1476
     },
     "cls": {
       "median": 0,
@@ -459,36 +459,36 @@
     },
     "inp_ms": {
       "median": 72,
-      "p75": 80
+      "p75": 72
     },
     "transfer_kb": {
-      "median": 166.3
+      "median": 171.4
     },
     "requests": 7,
-    "measured_against": "http://localhost:4173",
-    "when": "2026-12-22 07:42 UTC",
+    "measured_against": "https://alcove-cyan.vercel.app",
+    "when": "2026-12-22 08:39 UTC",
     "chromium": "161.0.8219.4"
   },
   "crypto": {
     "pbkdf2_iterations": 310000,
-    "per_guess_ms_unthrottled": 30.5,
-    "guesses_per_second_one_core": 32.8,
+    "per_guess_ms_unthrottled": 25.6,
+    "guesses_per_second_one_core": 39.1,
     "create_space_ms": {
-      "median": 111,
-      "max": 148
+      "median": 158,
+      "max": 159
     },
     "unlock_ms": {
-      "median": 146,
-      "max": 169
+      "median": 125,
+      "max": 134
     },
     "fully_shown_ms": {
-      "median": 480,
-      "max": 486
+      "median": 441,
+      "max": 460
     },
     "note": "Per-guess cost is one CPU core running the browser's own WebCrypto. Dedicated cracking hardware is much faster; this number is a floor on an attacker's cost, not a ceiling.",
     "throttling_note": "Measured on the machine running the harness with Chrome's 4x CPU slowdown. That slowdown applies to the page's main thread; WebCrypto runs off it, so these are not low-end phone timings.",
-    "measured_against": "http://localhost:4173",
-    "when": "2026-12-22 07:43 UTC",
+    "measured_against": "https://alcove-cyan.vercel.app",
+    "when": "2026-12-22 08:39 UTC",
     "chromium": "161.0.8219.4"
   },
   "headers": {
@@ -506,7 +506,7 @@
     "csp_default_none": true,
     "page_has_inline_script": false,
     "measured_against": "https://alcove-cyan.vercel.app",
-    "when": "2026-12-22 07:06 UTC"
+    "when": "2026-12-22 08:39 UTC"
   },
   "offline": {
     "checks": [
@@ -548,8 +548,8 @@
     ],
     "passed": 7,
     "total": 7,
-    "measured_against": "http://localhost:4173",
-    "when": "2026-12-22 07:40 UTC",
+    "measured_against": "https://alcove-cyan.vercel.app",
+    "when": "2026-12-22 08:39 UTC",
     "chromium": "161.0.8219.4"
   }
 }
