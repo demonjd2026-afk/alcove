@@ -17,3 +17,13 @@ void loadInitialRoster().then((initial) => {
     </StrictMode>,
   );
 });
+
+// Lets the app open with no network after one visit. Production only, so
+// development always runs the code on disk.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {
+      /* without it the app still works online; it just won't open offline */
+    });
+  });
+}

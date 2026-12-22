@@ -42,7 +42,8 @@ export function cleanText(raw: string): string {
 export function cleanAmount(raw: string): number | undefined {
   const trimmed = raw.replace(/[,\s]/g, '').trim();
   if (trimmed === '') return undefined;
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(trimmed)) {
+  // Whole numbers, up to two decimals, and a leading point (".5") as people type it.
+  if (!/^(\d{1,9}(\.\d{1,2})?|\.\d{1,2})$/.test(trimmed)) {
     throw new RangeError('An amount is a number, like 500 or 120.50.');
   }
   return Number(trimmed);

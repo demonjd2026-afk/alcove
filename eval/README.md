@@ -11,6 +11,7 @@ written to either file.
 | `performance` | Cold loads on a 390×844 phone with a 4× CPU slowdown and a 150 ms, 1.6 Mbit/s connection: LCP, CLS, slowest interaction, bytes transferred |
 | `crypto` | One PBKDF2 guess on one core; time to create a space, to unlock one, and until it is fully on screen |
 | `privacy` | 17 end-to-end checks, including a raw search of the stored database for any plaintext, sealing on hide and on idle, and removal |
+| `offline` | After one visit with the network then cut: the app opens, a person can be added and opened, an item saved, the font loads, and it all survives going back online |
 | `headers` | The security headers a deployment serves (https URLs only) |
 
 ## Run it
@@ -24,11 +25,11 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r eval/requirements.txt
 python -m playwright install chromium-headless-shell
 
-python eval/run_eval.py --url http://localhost:4173 --sections accessibility,privacy,performance,crypto
+python eval/run_eval.py --url http://localhost:4173 --sections accessibility,privacy,offline,performance,crypto
 python eval/run_eval.py --url https://alcove-cyan.vercel.app --sections headers
 ```
 
-The run exits non-zero if any privacy check fails.
+The run exits non-zero if any privacy or offline check fails.
 
 ## Limits
 

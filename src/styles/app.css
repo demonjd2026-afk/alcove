@@ -61,8 +61,8 @@
   border: var(--edge) solid var(--line);
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-lift);
-  backdrop-filter: blur(18px) saturate(140%);
   -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
 }
 
 /* =========================================================================
@@ -74,8 +74,8 @@
   z-index: 20;
   border-block-end: var(--edge) solid var(--line);
   background: color-mix(in oklch, var(--bg) 92%, transparent);
-  backdrop-filter: blur(16px) saturate(150%);
   -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
 }
 .site-header .frame {
   min-block-size: var(--header-h);
@@ -350,8 +350,8 @@
 .site-footer {
   border-block-start: var(--edge) solid var(--line);
   background: color-mix(in oklch, var(--bg-sunk) 80%, transparent);
-  backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 .site-footer .frame {
   padding-block: var(--s-5) calc(var(--s-5) + env(safe-area-inset-bottom));
@@ -399,8 +399,8 @@
 @media (min-width: 40rem) { .sheet { margin: auto; } }
 .sheet::backdrop {
   background: color-mix(in oklch, var(--bg-sunk) 55%, transparent);
-  backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 .sheet-body {
   padding: var(--s-5);
@@ -462,8 +462,9 @@ fieldset.field { border: none; padding: 0; }
   .main { padding-block-start: var(--s-4); gap: var(--s-5); }
   .hero { gap: var(--s-4); }
   .hero .lede { font-size: var(--text-base); }
-  .cta-row { flex-wrap: nowrap; }
-  .cta-row > .btn { flex: 1; padding-inline: var(--s-3); }
+  /* Side by side when they fit, stacked when they don't; never a broken label. */
+  .cta-row { flex-wrap: wrap; }
+  .cta-row > .btn { flex: 1 1 9.5rem; padding-inline: var(--s-3); }
   .spec, .steps {
     display: flex;
     flex-wrap: nowrap;
@@ -672,8 +673,8 @@ fieldset.field { border: none; padding: 0; }
     margin-inline: calc(-1 * var(--gutter));
     padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom));
     background: color-mix(in oklch, var(--bg) 94%, transparent);
-    backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     border-block-start: var(--edge) solid var(--line);
     z-index: 5;
   }
@@ -837,4 +838,29 @@ fieldset.field { border: none; padding: 0; }
   .cta-row .btn { font-size: var(--text-sm); padding-inline: var(--s-3); gap: var(--s-1); }
   /* On a phone the heading and its one control are all the row can hold. */
   .panel-tools .count { display: none; }
+}
+
+/* Forms need full legibility: sheets are near-opaque whatever is behind them. */
+.sheet-body.glass { background: color-mix(in oklch, var(--surface) 97%, transparent); }
+
+/* Long names and narrow screens: nothing in an open space may be wider than
+   the screen. A heading breaks inside a long word rather than overflow. */
+.space-head { grid-template-columns: auto minmax(0, 1fr) auto; }
+.space-who { min-inline-size: 0; }
+.space-who h1 { overflow-wrap: anywhere; }
+.composer { grid-template-columns: minmax(0, 1fr) 7.5rem auto; }
+.composer > * { min-inline-size: 0; }
+@media (max-width: 30rem) {
+  .composer { grid-template-columns: minmax(0, 1fr) 4.75rem auto; }
+}
+@media (max-width: 40rem) {
+  .space-head { grid-template-columns: auto minmax(0, 1fr); }
+}
+
+/* Single-column grids are pinned to the container's width. An implicit grid
+   column can't shrink below its widest child's minimum content, so without
+   this one stubborn child widens every panel past a narrow screen. */
+.main, .space, .space-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 64rem) {
+  .space-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 }

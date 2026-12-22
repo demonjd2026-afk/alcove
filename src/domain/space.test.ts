@@ -88,7 +88,8 @@ describe('input handling', () => {
     expect(cleanAmount('')).toBeUndefined();
     expect(cleanAmount('1,200')).toBe(1200);
     expect(cleanAmount('120.50')).toBe(120.5);
-    for (const bad of ['-5', '1e9', 'abc', '12.345', '0x10', '1234567890']) {
+    expect(cleanAmount('.5')).toBe(0.5);
+    for (const bad of ['-5', '1e9', 'abc', '12.345', '0x10', '1234567890', '.', '5.', '.123']) {
       expect(() => cleanAmount(bad)).toThrow(RangeError);
     }
   });

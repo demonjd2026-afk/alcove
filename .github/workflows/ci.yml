@@ -49,3 +49,13 @@ jobs:
             echo "Inline script found in dist/index.html; the Content Security Policy would block it."
             exit 1
           fi
+
+      - name: The minifier kept the standard backdrop-filter (Chrome ignores the -webkit- one)
+        run: |
+          std=$(grep -oE '[^-]backdrop-filter:' dist/assets/*.css | wc -l)
+          pre=$(grep -oE -- '-webkit-backdrop-filter:' dist/assets/*.css | wc -l)
+          echo "standard=$std prefixed=$pre"
+          if [ "$std" -lt "$pre" ]; then
+            echo "Built CSS lost standard backdrop-filter declarations; blur will not render in Chrome."
+            exit 1
+          fi

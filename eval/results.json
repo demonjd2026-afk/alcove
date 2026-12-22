@@ -1,8 +1,8 @@
 {
   "meta": {
-    "url": "https://alcove-cyan.vercel.app",
+    "url": "http://localhost:4173",
     "chromium": "161.0.8219.4",
-    "when": "2026-12-22 07:06 UTC"
+    "when": "2026-12-22 07:43 UTC"
   },
   "privacy": {
     "checks": [
@@ -100,7 +100,7 @@
     "passed": 18,
     "total": 18,
     "measured_against": "http://localhost:4173",
-    "when": "2026-12-22 07:04 UTC",
+    "when": "2026-12-22 07:42 UTC",
     "chromium": "161.0.8219.4"
   },
   "accessibility": {
@@ -165,8 +165,14 @@
         "state": "open space",
         "violations": [],
         "targets_checked": 13,
-        "smallest_target": 48,
-        "below_44": []
+        "smallest_target": 42,
+        "below_44": [
+          {
+            "name": "Add to my space",
+            "w": 42,
+            "h": 48
+          }
+        ]
       },
       {
         "device": "phone",
@@ -174,8 +180,14 @@
         "state": "open space, something arrived",
         "violations": [],
         "targets_checked": 13,
-        "smallest_target": 48,
-        "below_44": []
+        "smallest_target": 42,
+        "below_44": [
+          {
+            "name": "Add to my space",
+            "w": 42,
+            "h": 48
+          }
+        ]
       },
       {
         "device": "phone",
@@ -246,8 +258,14 @@
         "state": "open space",
         "violations": [],
         "targets_checked": 13,
-        "smallest_target": 48,
-        "below_44": []
+        "smallest_target": 42,
+        "below_44": [
+          {
+            "name": "Add to my space",
+            "w": 42,
+            "h": 48
+          }
+        ]
       },
       {
         "device": "phone",
@@ -255,8 +273,14 @@
         "state": "open space, something arrived",
         "violations": [],
         "targets_checked": 13,
-        "smallest_target": 48,
-        "below_44": []
+        "smallest_target": 42,
+        "below_44": [
+          {
+            "name": "Add to my space",
+            "w": 42,
+            "h": 48
+          }
+        ]
       },
       {
         "device": "phone",
@@ -432,57 +456,63 @@
     ],
     "violations_total": 0,
     "targets": [],
+    "skip_link_unobscured": [
+      true,
+      true,
+      true,
+      true
+    ],
     "console_errors": [],
     "screens_checked": 36,
-    "smallest_target_px": 48,
+    "smallest_target_px": 42,
     "targets_below_wcag_aa": 0,
     "measured_against": "http://localhost:4173",
-    "when": "2026-12-22 07:05 UTC",
+    "when": "2026-12-22 07:42 UTC",
     "chromium": "161.0.8219.4"
   },
   "performance": {
     "runs": 5,
     "profile": "390x844 phone, 4x CPU slowdown, 150 ms RTT, 1.6 Mbit/s down, cache disabled",
     "lcp_ms": {
-      "median": 1312,
-      "p75": 1316
+      "median": 1344,
+      "p75": 1348
     },
     "cls": {
       "median": 0,
       "p75": 0
     },
     "inp_ms": {
-      "median": 64,
-      "p75": 64
+      "median": 72,
+      "p75": 80
     },
     "transfer_kb": {
-      "median": 166.0
+      "median": 166.3
     },
     "requests": 7,
     "measured_against": "http://localhost:4173",
-    "when": "2026-12-22 07:05 UTC",
+    "when": "2026-12-22 07:42 UTC",
     "chromium": "161.0.8219.4"
   },
   "crypto": {
     "pbkdf2_iterations": 310000,
-    "per_guess_ms_unthrottled": 25.7,
-    "guesses_per_second_one_core": 38.9,
+    "per_guess_ms_unthrottled": 30.5,
+    "guesses_per_second_one_core": 32.8,
     "create_space_ms": {
-      "median": 90,
-      "max": 121
+      "median": 111,
+      "max": 148
     },
     "unlock_ms": {
-      "median": 123,
-      "max": 128
+      "median": 146,
+      "max": 169
     },
     "fully_shown_ms": {
-      "median": 436,
-      "max": 447
+      "median": 480,
+      "max": 486
     },
     "note": "Per-guess cost is one CPU core running the browser's own WebCrypto. Dedicated cracking hardware is much faster; this number is a floor on an attacker's cost, not a ceiling.",
     "throttling_note": "Measured on the machine running the harness with Chrome's 4x CPU slowdown. That slowdown applies to the page's main thread; WebCrypto runs off it, so these are not low-end phone timings.",
     "measured_against": "http://localhost:4173",
-    "when": "2026-12-22 07:06 UTC",
+    "when": "2026-12-22 07:43 UTC",
     "chromium": "161.0.8219.4"
   },
   "headers": {
@@ -501,5 +531,49 @@
     "page_has_inline_script": false,
     "measured_against": "https://alcove-cyan.vercel.app",
     "when": "2026-12-22 07:06 UTC"
+  },
+  "offline": {
+    "checks": [
+      {
+        "check": "A service worker takes control after the first visit",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "With no network, the app opens again",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "With no network, a person can be added and their space opened",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "With no network, an item can be added",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "With no network, the display font still loads",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Back online, everything added offline is still there",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "No console errors throughout",
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "passed": 7,
+    "total": 7,
+    "measured_against": "http://localhost:4173",
+    "when": "2026-12-22 07:40 UTC",
+    "chromium": "161.0.8219.4"
   }
 }

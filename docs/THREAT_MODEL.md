@@ -47,6 +47,7 @@ space on a shared phone. Contents and who left them are never in the clear.
 | T14 | Trick someone into acting inside a framed copy (clickjacking) | A4 | **Closed** | `frame-ancestors 'none'` and `X-Frame-Options: DENY` | Headers verified on the live site |
 | T15 | Recover a passphrase from memory | A3 | **Accepted** | Keys are non-extractable `CryptoKey`s, released when the space seals | JavaScript strings cannot be wiped, so a typed passphrase may linger until garbage-collected |
 | T16 | Force someone to open their space | Coercion | **Out of scope** | Spaces are visible and honestly labelled | Alcove deliberately has no hidden or decoy spaces. A space someone can be forced to open is worse than none, and a hidden one invites a search |
+| T17 | A stale or tampered offline copy of the app | A4 | **Reduced** | The service worker stores only this site's own files and answers only GET requests; pages are network-first, so every online visit loads the latest version; it never reads IndexedDB | `public/sw.js`; offline checks in `eval/RESULTS.md`. A copy saved before a fix stays in use until the next online visit |
 
 ## Where it stops
 

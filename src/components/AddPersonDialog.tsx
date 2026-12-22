@@ -75,6 +75,11 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
   const [understood, setUnderstood] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [invalid, setInvalid] = useState<'name' | 'pass' | 'confirm' | 'ack' | null>(null);
+  const passRef = useRef<HTMLInputElement>(null);
+  const confirmRef = useRef<HTMLInputElement>(null);
+  const ackRef = useRef<HTMLInputElement>(null);
+  const fieldRefs = { name: nameRef, pass: passRef, confirm: confirmRef, ack: ackRef };
 
   useEffect(() => {
     const dialog = ref.current;
@@ -85,6 +90,7 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
       setConfirm('');
       setUnderstood(false);
       setError(null);
+      setInvalid(null);
       setHue(mostDistinctHue(existing.map((p) => p.hue)));
       dialog.showModal();
       // Focus synchronously, as the sheet opens. Deferring it (to a later frame)
@@ -96,18 +102,19 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
     }
   }, [open, existing]);
 
-  function problem(): string | null {
+  type Field = 'name' | 'pass' | 'confirm' | 'ack';
+  function problem(): { message: string; field: Field } | null {
     const trimmed = name.trim();
-    if (!trimmed) return 'Add a name.';
-    if (trimmed.length > MAX_NAME) return `Keep the name under ${MAX_NAME} characters.`;
+    if (!trimmed) return { message: 'Add a name.', field: 'name' };
+    if (trimmed.length > MAX_NAME) return { message: `Keep the name under ${MAX_NAME} characters.`, field: 'name' };
     if (existing.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) {
-      return `${trimmed} is already on this phone.`;
+      return { message: `${trimmed} is already on this phone.`, field: 'name' };
     }
-    if (pass.length < MIN_PASSPHRASE) return `The passphrase needs at least ${MIN_PASSPHRASE} characters.`;
+    if (pass.length < MIN_PASSPHRASE) return { message: `The passphrase needs at least ${MIN_PASSPHRASE} characters.`, field: 'pass' };
     const weak = weakPassphraseReason(pass, trimmed);
-    if (weak) return weak;
-    if (pass !== confirm) return 'The two passphrases don’t match.';
-    if (!understood) return 'Tick the box to confirm you understand the passphrase can’t be recovered.';
+    if (weak) return { message: weak, field: 'pass' };
+    if (pass !== confirm) return { message: 'The two passphrases don’t match.', field: 'confirm' };
+    if (!understood) return { message: 'Tick the box to confirm you understand the passphrase can’t be recovered.', field: 'ack' };
     return null;
   }
 
@@ -115,9 +122,13 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
     event.preventDefault();
     const issue = problem();
     if (issue) {
-      setError(issue);
+      setError(issue.message);
+      setInvalid(issue.field);
+      // Send focus to the field that needs fixing, not wherever it was.
+      fieldRefs[issue.field].current?.focus();
       return;
     }
+    setInvalid(null);
     setBusy(true);
     setError(null);
     try {
@@ -154,6 +165,8 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
             value={name}
             maxLength={MAX_NAME}
             ref={nameRef}
+            aria-invalid={invalid === 'name' || undefined}
+            aria-describedby={invalid === 'name' ? `${id}-err` : undefined}
             autoComplete="off"
             autoCapitalize="words"
             spellCheck={false}
@@ -185,6 +198,8 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
           <label htmlFor={`${id}-pass`}>Passphrase</label>
           <input
             id={`${id}-pass`}
+            ref={passRef}
+            aria-invalid={invalid === 'pass' || undefined}
             className="input"
             type="password"
             autoComplete="off"
@@ -194,7 +209,7 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
             data-form-type="other"
             value={pass}
             onChange={(e) => setPass(e.target.value)}
-            aria-describedby={`${id}-pass-hint`}
+            aria-describedby={invalid === 'pass' ? `${id}-pass-hint ${id}-err` : `${id}-pass-hint`}
             required
           />
           <span id={`${id}-pass-hint`} className="hint">
@@ -206,6 +221,9 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
           <label htmlFor={`${id}-confirm`}>Type it again</label>
           <input
             id={`${id}-confirm`}
+            ref={confirmRef}
+            aria-invalid={invalid === 'confirm' || undefined}
+            aria-describedby={invalid === 'confirm' ? `${id}-err` : undefined}
             className="input"
             type="password"
             autoComplete="off"
@@ -220,14 +238,20 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
         </div>
 
         <label className="check">
-          <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
+          <input
+            ref={ackRef}
+            type="checkbox"
+            checked={understood}
+            aria-invalid={invalid === 'ack' || undefined}
+            onChange={(e) => setUnderstood(e.target.checked)}
+          />
           <span>
             I understand that if this passphrase is forgotten, nobody can open this space. Not
             another person on this phone, and not Alcove.
           </span>
         </label>
 
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && <p id={`${id}-err`} className="error" role="alert">{error}</p>}
 
         <div className="sheet-actions">
           <button type="button" className="btn btn-ghost" onClick={onClose}>Cancel</button>

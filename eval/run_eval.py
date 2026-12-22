@@ -196,6 +196,13 @@ def run_accessibility(browser: Browser, url: str) -> dict:
                 results["violations_total"] += sum(v["nodes"] for v in found)
 
             check("home, nobody yet")
+            page.keyboard.press("Tab")
+            results.setdefault("skip_link_unobscured", []).append(page.evaluate("""() => {
+                const a = document.activeElement; const r = a.getBoundingClientRect();
+                const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+                return a.classList.contains('skip-link') && r.top >= 0 && (top === a || a.contains(top));
+            }"""))
+            page.keyboard.press("Shift+Tab")
             page.get_by_role("button", name="Add the first person").click()
             check("add-person sheet")
             page.locator("dialog[open]").get_by_role("button", name="Create space").click()
@@ -459,6 +466,43 @@ def run_privacy(browser: Browser, url: str) -> dict:
     return {"checks": checks, "passed": sum(c["passed"] for c in checks), "total": len(checks)}
 
 
+def run_offline(browser: Browser, url: str) -> dict:
+    checks: list[dict] = []
+
+    def record(name: str, fn: Callable[[], bool]) -> None:
+        try:
+            ok, detail = bool(fn()), ""
+        except Exception as e:  # noqa: BLE001
+            ok, detail = False, f"{type(e).__name__}: {str(e)[:120]}"
+        checks.append({"check": name, "passed": ok, "detail": detail})
+
+    ctx = new_context(browser, PHONE, "dark")
+    page = ctx.new_page()
+    errors: list[str] = []
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.goto(url, wait_until="networkidle")
+    record("A service worker takes control after the first visit",
+           lambda: page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000) is not None)
+    ctx.set_offline(True)
+    page.reload(wait_until="load", timeout=15000)
+    record("With no network, the app opens again", lambda: _waits_for(page.get_by_role("heading", name="One phone.", exact=False), 8000))
+    secret = passphrase()
+    record("With no network, a person can be added and their space opened",
+           lambda: (add_person(page, "Offline", secret), open_space(page, "Offline", secret), True)[-1])
+    page.get_by_placeholder("Add something…").fill("written offline")
+    page.get_by_role("button", name="Add to my space").click()
+    record("With no network, an item can be added", lambda: _waits_for(page.get_by_text("written offline", exact=True)))
+    record("With no network, the display font still loads", lambda: page.evaluate("document.fonts.check('40px \"Instrument Serif\"')"))
+    hand_back(page)
+    ctx.set_offline(False)
+    page.reload(wait_until="networkidle")
+    record("Back online, everything added offline is still there",
+           lambda: _waits_for(page.get_by_role("button", name="Offline Sealed", exact=False)))
+    record("No console errors throughout", lambda: not errors)
+    ctx.close()
+    return {"checks": checks, "passed": sum(c["passed"] for c in checks), "total": len(checks)}
+
+
 def _waits_for(locator, timeout: int = 5000) -> bool:
     """True once the locator is visible; raises (and so fails the check) if it never is."""
     expect(locator).to_be_visible(timeout=timeout)
@@ -516,7 +560,9 @@ def write_markdown(results: dict) -> None:
                   f"- **{a['violations_total']} violations** in total; {clean} of {a['screens_checked']} states had none.",
                   f"- **Smallest touch target: {a['smallest_target_px']} px.** "
                   f"Targets under WCAG 2.2's 24 px minimum: **{a['targets_below_wcag_aa']}**.",
-                  f"- Console errors while running every flow: **{len(a.get('console_errors', []))}**.", ""]
+                  f"- Console errors while running every flow: **{len(a.get('console_errors', []))}**.",
+                  f"- Focused skip link visible and on top of the sticky header (WCAG 2.4.11): "
+                  f"**{sum(a.get('skip_link_unobscured', []))} of {len(a.get('skip_link_unobscured', []))}** configurations.", ""]
         bad = [s for s in a["screens"] if s["violations"]]
         if bad:
             lines += ["| Screen | Device | Theme | Rule | Impact | Elements |", "|---|---|---|---|---|---|"]
@@ -550,6 +596,10 @@ def write_markdown(results: dict) -> None:
         lines += [f"## Privacy invariants — {pr['passed']} of {pr['total']} passed", "", where(pr), "",
                   "| Check | Result |", "|---|---|"]
         lines += [f"| {x['check']} | {'pass' if x['passed'] else 'FAIL ' + x['detail']} |" for x in pr["checks"]] + [""]
+    if (o := results.get("offline")):
+        lines += [f"## Offline — {o['passed']} of {o['total']} passed", "", where(o), "",
+                  "One online visit, then the network is cut.", "", "| Check | Result |", "|---|---|"]
+        lines += [f"| {x['check']} | {'pass' if x['passed'] else 'FAIL ' + x['detail']} |" for x in o["checks"]] + [""]
     if (h := results.get("headers")):
         if "skipped" in h:
             lines += ["## Security headers", "", f"Skipped: {h['skipped']}.", ""]
@@ -571,7 +621,7 @@ def write_markdown(results: dict) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default="http://localhost:4173")
-    ap.add_argument("--sections", default="accessibility,performance,crypto,privacy,headers")
+    ap.add_argument("--sections", default="accessibility,performance,crypto,privacy,offline,headers")
     ap.add_argument("--runs", type=int, default=5)
     args = ap.parse_args()
     wanted = {s.strip() for s in args.sections.split(",")}
@@ -590,6 +640,8 @@ def main() -> int:
             results["crypto"] = {**run_crypto_cost(browser, args.url, args.runs), **stamp}
         if "privacy" in wanted:
             results["privacy"] = {**run_privacy(browser, args.url), **stamp}
+        if "offline" in wanted:
+            results["offline"] = {**run_offline(browser, args.url), **stamp}
         browser.close()
     if "headers" in wanted:
         results["headers"] = {**run_headers(args.url), "measured_against": args.url, "when": results["meta"]["when"]}
@@ -597,7 +649,7 @@ def main() -> int:
     OUT_JSON.write_text(json.dumps(results, indent=2))
     write_markdown(results)
     print(OUT_MD.read_text())
-    failed = (results.get("privacy", {}).get("passed", 0) != results.get("privacy", {}).get("total", 0))
+    failed = any(results.get(k, {}).get("passed", 0) != results.get(k, {}).get("total", 0) for k in ("privacy", "offline"))
     return 1 if failed else 0
 
 
