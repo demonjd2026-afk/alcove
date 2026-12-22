@@ -41,7 +41,7 @@ Alcove gives each person a space of their own in the phone's browser. Nothing to
 4. Tap **Hand back**. The space seals and the screen clears.
 5. Add a second person and, from Amma's space, **leave something for them**. Amma cannot read it back after sending. The new person sees *1 new* on their tile and finds it when they open their space.
 6. Put the tab in the background, or leave it alone for 2 minutes: the open space seals itself.
-7. Turn on airplane mode and reload. After one visit, it all still works offline.
+7. Turn on airplane mode and reload. After one visit, it all still works offline. You can also add it to your home screen, where it opens like an app.
 
 ## How it works
 
@@ -64,6 +64,7 @@ Every number here comes from [`eval/run_eval.py`](eval/run_eval.py), a Python + 
 |---|---|
 | Accessibility: axe-core, WCAG 2.2 AA, 9 screens × phone and desktop × light and dark | **0 violations** in 36 of 36 states |
 | Smallest touch target | **48 px** (WCAG 2.2 minimum: 24 px) |
+| Large text on a phone, 150% and 200%: the whole flow, nothing scrolls sideways | **2 of 2** |
 | Privacy checks, including a raw search of the database for any plaintext | **18 of 18** |
 | Offline after one visit: open, add a person, add an item, back online | **7 of 7** |
 | Cold load of the live site on a throttled phone (4× CPU, 1.6 Mbit/s) | LCP **1.47 s** · CLS **0** · slowest interaction **72 ms** · **171 KB** |

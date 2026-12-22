@@ -243,6 +243,41 @@ def run_accessibility(browser: Browser, url: str) -> dict:
     return results
 
 
+SIDEWAYS_JS = """() => document.documentElement.scrollWidth > document.documentElement.clientWidth"""
+
+
+def run_large_text(browser: Browser, url: str, scale: int) -> dict:
+    """WCAG 1.4.4 and 1.4.10 on a phone: with text at `scale`% the whole flow
+    still works (add a person, open the space, add an item, leave something,
+    hand back) and no screen scrolls sideways. The style is injected, so the
+    page's CSP is bypassed for this context only."""
+    print(f"  accessibility: text at {scale}%", file=sys.stderr, flush=True)
+    ctx = new_context(browser, PHONE, "dark", bypass_csp=True)
+    page = ctx.new_page()
+    page.goto(url, wait_until="networkidle")
+    page.add_style_tag(content=f"html{{font-size:{scale}% !important}}")
+    sideways: list[str] = []
+    flow_ok, failed_at = True, ""
+    try:
+        if page.evaluate(SIDEWAYS_JS): sideways.append("home")
+        a, b = passphrase(), passphrase()
+        add_person(page, "Lakshmi Manasa", a)
+        add_person(page, "Appa", b)
+        open_space(page, "Lakshmi Manasa", a)
+        page.get_by_placeholder("Add something…").fill("Pay the electricity bill before the fifteenth")
+        page.get_by_placeholder("0.00").fill("1250")
+        page.get_by_role("button", name="Add to my space").click()
+        expect(page.get_by_text("Pay the electricity bill before the fifteenth", exact=True)).to_be_visible()
+        leave_for(page, "Appa", "Milk money is in the tin", "200")
+        if page.evaluate(SIDEWAYS_JS): sideways.append("open space")
+        hand_back(page)
+    except Exception as ex:  # noqa: BLE001
+        flow_ok, failed_at = False, f"{type(ex).__name__}: {str(ex).splitlines()[0][:120]}"
+    ctx.close()
+    return {"scale_percent": scale, "flow_completes": flow_ok, "failed_at": failed_at,
+            "screens_scrolling_sideways": sideways, "passed": flow_ok and not sideways}
+
+
 def throttled(page: Page) -> None:
     cdp = page.context.new_cdp_session(page)
     cdp.send("Network.enable")
@@ -561,6 +596,7 @@ def write_markdown(results: dict) -> None:
                   f"- **Smallest touch target: {a['smallest_target_px']} px.** "
                   f"Targets under WCAG 2.2's 24 px minimum: **{a['targets_below_wcag_aa']}**.",
                   f"- Console errors while running every flow: **{len(a.get('console_errors', []))}**.",
+
                   f"- Focused skip link visible and on top of the sticky header (WCAG 2.4.11): "
                   f"**{sum(a.get('skip_link_unobscured', []))} of {len(a.get('skip_link_unobscured', []))}** configurations.", ""]
         bad = [s for s in a["screens"] if s["violations"]]
@@ -596,6 +632,13 @@ def write_markdown(results: dict) -> None:
         lines += [f"## Privacy invariants — {pr['passed']} of {pr['total']} passed", "", where(pr), "",
                   "| Check | Result |", "|---|---|"]
         lines += [f"| {x['check']} | {'pass' if x['passed'] else 'FAIL ' + x['detail']} |" for x in pr["checks"]] + [""]
+    if (lt := results.get("large_text")):
+        lines += [f"## Large text — {lt['passed']} of {lt['total']} passed", "", where(lt), "",
+                  "On a phone, with the page's text scaled up: add two people, open a space, add an item, "
+                  "leave something, hand back; and check that no screen scrolls sideways (WCAG 1.4.4 and 1.4.10).", "",
+                  "| Text size | Whole flow | Screens scrolling sideways |", "|---|---|---|"]
+        lines += [f"| {r['scale_percent']}% | {'completes' if r['flow_completes'] else 'FAILS ' + r['failed_at']} | "
+                  f"{len(r['screens_scrolling_sideways'])} |" for r in lt["runs"]] + [""]
     if (o := results.get("offline")):
         lines += [f"## Offline — {o['passed']} of {o['total']} passed", "", where(o), "",
                   "One online visit, then the network is cut.", "", "| Check | Result |", "|---|---|"]
@@ -621,7 +664,7 @@ def write_markdown(results: dict) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--url", default="http://localhost:4173")
-    ap.add_argument("--sections", default="accessibility,performance,crypto,privacy,offline,headers")
+    ap.add_argument("--sections", default="accessibility,large_text,performance,crypto,privacy,offline,headers")
     ap.add_argument("--runs", type=int, default=5)
     args = ap.parse_args()
     wanted = {s.strip() for s in args.sections.split(",")}
@@ -642,6 +685,9 @@ def main() -> int:
             results["privacy"] = {**run_privacy(browser, args.url), **stamp}
         if "offline" in wanted:
             results["offline"] = {**run_offline(browser, args.url), **stamp}
+        if "large_text" in wanted:
+            runs = [run_large_text(browser, args.url, scale) for scale in (150, 200)]
+            results["large_text"] = {"runs": runs, "passed": sum(r["passed"] for r in runs), "total": len(runs), **stamp}
         browser.close()
     if "headers" in wanted:
         results["headers"] = {**run_headers(args.url), "measured_against": args.url, "when": results["meta"]["when"]}
@@ -650,6 +696,7 @@ def main() -> int:
     write_markdown(results)
     print(OUT_MD.read_text())
     failed = any(results.get(k, {}).get("passed", 0) != results.get(k, {}).get("total", 0) for k in ("privacy", "offline"))
+    failed = failed or results.get("large_text", {}).get("passed", 0) != results.get("large_text", {}).get("total", 0)
     return 1 if failed else 0
 
 

@@ -12,7 +12,7 @@
  *  - Everything else from this origin (fonts, icon, manifest): cached copy at
  *    once, refreshed in the background.
  */
-const CACHE = 'alcove-shell-v1';
+const CACHE = 'alcove-shell-v2';
 
 // Module scripts, the stylesheet and preloaded fonts are requested in CORS
 // mode, so they carry an Origin header. A server that answers with
@@ -27,6 +27,7 @@ async function precacheShell() {
   await cache.put('/', page);
 
   const urls = new Set(['/theme-init.js', '/manifest.webmanifest', '/icon.svg',
+    '/apple-touch-icon.png', '/icon-192.png', '/icon-512.png', '/icon-maskable-512.png',
     '/fonts/instrument-serif-400.woff2', '/fonts/instrument-serif-400-italic.woff2']);
   for (const m of html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)) urls.add(m[1]);
 

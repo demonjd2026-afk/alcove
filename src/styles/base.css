@@ -106,7 +106,9 @@ input {
 .skip-link {
   position: fixed;
   inset-inline-start: var(--s-4);
-  inset-block-start: calc(-1 * var(--tap) - var(--s-4));
+  inset-block-start: var(--s-4);
+  /* Hidden by its own height, so it stays hidden at any text size. */
+  transform: translateY(calc(-100% - 2 * var(--s-4)));
   z-index: 50;
   display: inline-flex;
   align-items: center;
@@ -116,9 +118,9 @@ input {
   border-radius: var(--r-sm);
   font-weight: 600;
   text-decoration: none;
-  transition: inset-block-start var(--fast) var(--ease);
+  transition: transform var(--fast) var(--ease);
 }
-.skip-link:focus { inset-block-start: var(--s-4); }
+.skip-link:focus { transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *,

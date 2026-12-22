@@ -409,6 +409,8 @@
   gap: var(--s-4);
   max-block-size: 92dvh;
   overflow: auto;
+  /* One column, never wider than the sheet, at any text size. */
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 40rem) { .sheet-body { border-radius: var(--r-lg); } }
 .sheet-head { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); }
@@ -465,7 +467,7 @@ fieldset.field { border: none; padding: 0; }
   /* Side by side when they fit, stacked when they don't; never a broken label. */
   .cta-row { flex-wrap: wrap; }
   .cta-row > .btn { flex: 1 1 9.5rem; padding-inline: var(--s-3); }
-  .spec, .steps {
+  .steps {
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -475,8 +477,7 @@ fieldset.field { border: none; padding: 0; }
     padding-inline: var(--gutter);
     scroll-padding-inline: var(--gutter);
   }
-  .spec::-webkit-scrollbar, .steps::-webkit-scrollbar { display: none; }
-  .spec li { flex: none; }
+  .steps::-webkit-scrollbar { display: none; }
   .steps { gap: var(--s-3); padding-block-end: var(--s-1); }
   .step { flex: 0 0 78%; scroll-snap-align: start; padding: var(--s-4); }
   .empty { padding-block: var(--s-3); }
@@ -828,8 +829,10 @@ fieldset.field { border: none; padding: 0; }
   --hue-colour: hsl(var(--hue) var(--person-chroma) var(--person-light));
 }
 
-/* Button labels never break mid-label. */
-.btn { white-space: nowrap; }
+/* Button rows wrap, so a label fits on one line at normal text sizes. With
+   very large text a label wraps inside its button instead of pushing the
+   page sideways (WCAG 1.4.4 and 1.4.10). */
+.btn { white-space: normal; text-wrap: balance; text-align: center; }
 
 /* Instrument Serif is a display face: give the step titles room to breathe. */
 .step h3 { font-size: var(--text-xl); }
@@ -848,13 +851,29 @@ fieldset.field { border: none; padding: 0; }
 .space-head { grid-template-columns: auto minmax(0, 1fr) auto; }
 .space-who { min-inline-size: 0; }
 .space-who h1 { overflow-wrap: anywhere; }
-.composer { grid-template-columns: minmax(0, 1fr) 7.5rem auto; }
-.composer > * { min-inline-size: 0; }
-/* The text fields may shrink; the Add button keeps a full 48px tap target. */
-.composer > .btn { min-inline-size: 48px; }
-@media (max-width: 30rem) {
-  .composer { grid-template-columns: minmax(0, 1fr) 4.75rem auto; }
+/* The composer is one row when there is room. On a narrow screen or with
+   large text, the text box takes the whole first row and the amount and the
+   Add button move under it, so the text box never shrinks to nothing. */
+.composer { display: flex; flex-wrap: wrap; align-items: stretch; }
+.composer > .input:not(.amount) { flex: 1 1 11rem; min-inline-size: 0; }
+.composer > .input.amount { flex: 1 1 4.75rem; min-inline-size: 0; max-inline-size: 9rem; }
+/* The Add button keeps a full 48px tap target. */
+.composer > .btn { flex: none; min-inline-size: 48px; }
+
+/* An item row is narrow: put the amount under the text, so the text keeps
+   its width (narrow phones, or large text). */
+.items { container-type: inline-size; }
+@container (max-width: 16rem) {
+  .item { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .item > .tick { grid-row: 1 / span 2; }
+  .item > .item-body { grid-column: 2; grid-row: 1; }
+  .item > .item-amount { grid-column: 2; grid-row: 2; text-align: start; }
+  .item > .item-amount:empty { display: none; }
+  .item > :last-child { grid-column: 3; grid-row: 1 / span 2; }
 }
+
+/* The hand-back bar says the short form on the narrowest phones. */
+@media (max-width: 22.5rem) { .handback-more { display: none; } }
 @media (max-width: 40rem) {
   .space-head { grid-template-columns: auto minmax(0, 1fr); }
 }

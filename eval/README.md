@@ -8,6 +8,7 @@ written to either file.
 | Section | What it measures |
 |---|---|
 | `accessibility` | axe-core against WCAG 2.2 AA on 9 screen states × phone and desktop × light and dark; the size of every touch target; console errors |
+| `large_text` | On a phone with text at 150% and 200%: the whole flow (add people, open a space, add an item, leave something, hand back) and whether any screen scrolls sideways |
 | `performance` | Cold loads on a 390×844 phone with a 4× CPU slowdown and a 150 ms, 1.6 Mbit/s connection: LCP, CLS, slowest interaction, bytes transferred |
 | `crypto` | One PBKDF2 guess on one core; time to create a space, to unlock one, and until it is fully on screen |
 | `privacy` | 18 end-to-end checks, including a raw search of the stored database for any plaintext, sealing on hide and on idle, and removal |
@@ -25,11 +26,11 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r eval/requirements.txt
 python -m playwright install chromium-headless-shell
 
-python eval/run_eval.py --url http://localhost:4173 --sections accessibility,privacy,offline,performance,crypto
+python eval/run_eval.py --url http://localhost:4173 --sections accessibility,large_text,privacy,offline,performance,crypto
 python eval/run_eval.py --url https://alcove-cyan.vercel.app --sections headers
 ```
 
-The run exits non-zero if any privacy or offline check fails.
+The run exits non-zero if any privacy, offline or large-text check fails.
 
 ## Limits
 

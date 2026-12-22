@@ -104,8 +104,8 @@ export default function SpaceView({ person, space, everyone, arrived, onHandBack
       </div>
 
       <div className="handback-bar">
-        <button type="button" className="btn btn-primary btn-block" onClick={onHandBack}>
-          <Icon name="lock" size={18} /> Hand back — seal my space
+        <button type="button" className="btn btn-primary btn-block" onClick={onHandBack} aria-label="Hand back — seal my space">
+          <Icon name="lock" size={18} /> <span>Hand back<span className="handback-more"> — seal my space</span></span>
         </button>
       </div>
     </motion.section>
