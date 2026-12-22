@@ -121,7 +121,7 @@ def new_context(browser: Browser, device: dict, scheme: str = "dark", **extra: A
 def add_person(page: Page, name: str, secret: str) -> None:
     opener = page.get_by_role("button", name="Add the first person")
     if not opener.count():
-        opener = page.get_by_role("button", name="Add person", exact=True)
+        opener = page.get_by_role("button", name="Add person", exact=False)
     opener.first.click()
     sheet = page.locator("dialog[open]")
     sheet.get_by_label("Name").fill(name)
@@ -222,7 +222,8 @@ def run_accessibility(browser: Browser, url: str) -> dict:
             open_space(page, "Appa", appa)
             check("open space, something arrived")
             hand_back(page)
-            page.get_by_role("button", name="Remove Amma’s space").click()
+            page.get_by_role("button", name="Manage").click()
+            page.get_by_role("button", name="Amma Remove", exact=False).click()
             check("remove-person sheet")
             results.setdefault("console_errors", []).extend(f"{device_name}/{scheme}: {e}" for e in errors)
             ctx.close()
@@ -305,7 +306,7 @@ def run_crypto_cost(browser: Browser, url: str, runs: int) -> dict:
     for i in range(runs):
         name, secret = f"Person {i + 1}", passphrase()
         opener = page.get_by_role("button", name="Add the first person")
-        (opener if opener.count() else page.get_by_role("button", name="Add person", exact=True)).first.click()
+        (opener if opener.count() else page.get_by_role("button", name="Add person", exact=False)).first.click()
         sheet = page.locator("dialog[open]")
         sheet.get_by_label("Name").fill(name)
         sheet.get_by_label("Passphrase", exact=True).fill(secret)
@@ -414,7 +415,8 @@ def run_privacy(browser: Browser, url: str) -> dict:
            lambda: page.evaluate("""() => [...document.querySelectorAll('input[type=password]')]
                 .every(i => i.autocomplete === 'off' && i.hasAttribute('data-1p-ignore'))"""))
 
-    page.get_by_role("button", name="Remove Amma’s space").click()
+    page.get_by_role("button", name="Manage").click()
+    page.get_by_role("button", name="Amma Remove", exact=False).click()
     sheet = page.locator("dialog[open]")
     record("Removal stays disabled until the name is typed",
            lambda: sheet.get_by_role("button", name="Remove for good").is_disabled())
@@ -425,6 +427,9 @@ def run_privacy(browser: Browser, url: str) -> dict:
     record("Removing a person deletes all of their stored records",
            lambda: all(p.get("id") != dump_id(dump, "Amma") for p in after["people"])
            and not any(i.get("personId") == dump_id(dump, "Amma") for i in after["items"]))
+    record("Removing someone ends Manage mode, so the next tap opens a space",
+           lambda: page.get_by_role("button", name="Manage").get_attribute("aria-pressed") == "false"
+           and page.get_by_role("button", name="Appa Sealed", exact=False).count() == 1)
     open_space(page, "Appa", b_secret)
     record("Removing one person leaves everyone else's space intact",
            lambda: page.get_by_text(note_text, exact=True).is_visible())

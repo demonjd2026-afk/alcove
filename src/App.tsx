@@ -52,7 +52,9 @@ export default function App({ initial }: { initial: InitialRoster }) {
         return null;
       });
       void load();
-      requestAnimationFrame(() => mainRef.current?.focus());
+      // Back to the top, so the next person starts from the list of people.
+      window.scrollTo({ top: 0 });
+      requestAnimationFrame(() => mainRef.current?.focus({ preventScroll: true }));
     },
     [load],
   );

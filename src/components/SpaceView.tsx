@@ -57,8 +57,11 @@ export default function SpaceView({ person, space, everyone, arrived, onHandBack
         <div className="space-who">
           <h1 id="space-title">{person.name}’s space</h1>
           <p className="open-state">
-            <span className="pulse person-pulse" aria-hidden="true" /> Open · seals when you hand back,
-            leave the app, or after {idleMinutes} idle minutes.
+            <span className="pulse person-pulse" aria-hidden="true" />
+            <span>
+              Open · seals when you hand back or leave
+              <span className="sr-only">, and after {idleMinutes} minutes untouched</span>
+            </span>
           </p>
         </div>
         <button type="button" className="btn btn-primary handback" onClick={onHandBack}>
@@ -249,15 +252,15 @@ function ItemRow({
       </label>
       <div className="item-body">
         <span className="item-text">{item.text}</span>
-        {(item.amount !== undefined || item.from) && (
+        {item.from && (
           <span className="item-meta">
-            {item.amount !== undefined && <span className="amount-chip">{amountFormat.format(item.amount)}</span>}
-            {item.from && (
-              <span className="from-chip"><Icon name="envelope" size={12} /> from {item.from}</span>
-            )}
+            <span className="from-chip"><Icon name="envelope" size={12} /> from {item.from}</span>
           </span>
         )}
       </div>
+      <span className="item-amount">
+        {item.amount !== undefined ? amountFormat.format(item.amount) : ''}
+      </span>
       <button
         type="button"
         className={`icon-btn small${confirming ? ' danger' : ''}`}
