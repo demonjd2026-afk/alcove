@@ -73,8 +73,8 @@ Every number here comes from [`eval/run_eval.py`](eval/run_eval.py), a Python + 
 | Large text on a phone, 150% and 200%: the whole flow, nothing scrolls sideways | **2 of 2** |
 | Privacy checks, including a raw search of the database for any plaintext | **18 of 18** |
 | Offline after one visit: open, add a person, add an item, back online | **7 of 7** |
-| Cold load of the live site on a throttled phone (4× CPU, 1.6 Mbit/s) | LCP **1.47 s** · CLS **0** · slowest interaction **72 ms** · **171 KB** |
-| Cost of one passphrase guess (PBKDF2, one core) | **25.6 ms**, about 39 guesses a second |
+| Cold load of the live site on a throttled phone (4× CPU, 1.6 Mbit/s) | LCP **1.44 s** · CLS **0** · slowest interaction **72 ms** · **171 KB** |
+| Cost of one passphrase guess (PBKDF2, one core) | **27.6 ms**, about 36 guesses a second |
 | Security headers on the live site | **8 of 8** |
 | Unit tests · `npm audit` | **24 passed** · **0 vulnerabilities** |
 
