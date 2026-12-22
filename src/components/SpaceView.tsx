@@ -285,6 +285,8 @@ function LeavePanel({
   const [amount, setAmount] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const [sentTo, setSentTo] = useState<string | null>(null);
+  // Changes once per thing left, so the confirmation re-announces only then.
+  const [sentCount, setSentCount] = useState(0);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -329,6 +331,7 @@ function LeavePanel({
       setText('');
       setAmount('');
       setSentTo(recipient.name);
+      setSentCount((n) => n + 1);
       onLeft();
     } catch {
       setProblem('That couldn’t be left. Nothing was changed.');
@@ -400,7 +403,7 @@ function LeavePanel({
       <AnimatePresence>
         {sentTo && (
           <motion.p
-            key={sentTo + Date.now()}
+            key={sentCount}
             className="sent"
             role="status"
             initial={{ opacity: 0, y: 6 }}

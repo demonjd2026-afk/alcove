@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: this workflow only reads the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Audit, types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install exactly what the lockfile says
+        run: npm ci
+
+      - name: Fail on any known vulnerability
+        run: npm audit --audit-level=low
+
+      - name: Type check
+        run: npx tsc -b
+
+      - name: Tests
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: No inline scripts in the built page (required by the CSP)
+        run: |
+          if grep -E '<script>|<script [^>]*>[^<]' dist/index.html; then
+            echo "Inline script found in dist/index.html; the Content Security Policy would block it."
+            exit 1
+          fi

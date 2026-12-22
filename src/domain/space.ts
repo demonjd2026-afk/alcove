@@ -6,7 +6,7 @@
 import { seal, open } from '../crypto/primitives';
 import { createDrop, openDrop } from '../crypto/drop';
 import type { OpenSpace, PersonRecord } from '../crypto/identity';
-import { items as itemStore, drops as dropStore, type StoredItem } from '../data/db';
+import { items as itemStore, drops as dropStore, people as peopleStore, type StoredItem } from '../data/db';
 
 export interface Item {
   id: string;
@@ -125,4 +125,16 @@ export async function collectWaiting(space: OpenSpace, me: PersonRecord): Promis
     arrived.push(item);
   }
   return arrived;
+}
+
+/**
+ * Remove a person and everything that belongs to them: their record, their
+ * sealed items and anything waiting for them. Nothing is decrypted, because
+ * nothing needs to be: this is how a household deals with a forgotten
+ * passphrase. The space can be removed, never opened.
+ */
+export async function removePerson(personId: string): Promise<void> {
+  const [own, waiting] = await Promise.all([itemStore.forPerson(personId), dropStore.forRecipient(personId)]);
+  await Promise.all([...own.map((i) => itemStore.remove(i.id)), ...waiting.map((d) => dropStore.remove(d.id))]);
+  await peopleStore.remove(personId);
 }

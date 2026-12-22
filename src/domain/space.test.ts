@@ -3,7 +3,7 @@ import { createPerson, unlockPerson } from '../crypto/identity';
 import { people, wipeEverything, items as itemStore } from '../data/db';
 import {
   addItem, listItems, saveItem, removeItem, leaveFor, countWaiting, collectWaiting,
-  cleanAmount, cleanText, MAX_TEXT,
+  cleanAmount, cleanText, MAX_TEXT, removePerson,
 } from './space';
 
 beforeEach(async () => {
@@ -91,5 +91,25 @@ describe('input handling', () => {
     for (const bad of ['-5', '1e9', 'abc', '12.345', '0x10', '1234567890']) {
       expect(() => cleanAmount(bad)).toThrow(RangeError);
     }
+  });
+});
+
+describe('removing a person', () => {
+  it('deletes their record, their items and what was waiting for them, and nobody else’s', async () => {
+    const { amma, appa } = await household();
+    await addItem(await unlockPerson(amma, 'amma passphrase'), 'Amma’s note');
+    await leaveFor(amma, 'Appa', 'for Amma');
+    const appaSpace = await unlockPerson(appa, 'appa passphrase');
+    await addItem(appaSpace, 'Appa’s note');
+    await leaveFor(appa, 'Amma', 'for Appa');
+
+    await removePerson(amma.id);
+
+    expect(await people.get(amma.id)).toBeUndefined();
+    expect(await itemStore.forPerson(amma.id)).toEqual([]);
+    expect(await countWaiting(amma.id)).toBe(0);
+    expect(await people.get(appa.id)).toBeDefined();
+    expect((await listItems(appaSpace)).map((i) => i.text)).toEqual(['Appa’s note']);
+    expect(await countWaiting(appa.id)).toBe(1);
   });
 });

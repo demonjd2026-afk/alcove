@@ -37,6 +37,19 @@ export function mostDistinctHue(used: number[]): number {
 }
 
 export const MIN_PASSPHRASE = 8;
+
+/** Rejects passphrases that anyone holding the phone could guess from what is
+ *  on the screen, or that repeat a single character or a run of digits. A
+ *  short check, not a strength meter: the real defence is length. */
+export function weakPassphraseReason(pass: string, name: string): string | null {
+  const p = pass.toLowerCase().replace(/\s+/g, '');
+  const n = name.toLowerCase().replace(/\s+/g, '');
+  if (n && p.includes(n)) return 'Don’t use the person’s name in the passphrase. Anyone holding the phone can see it.';
+  if (/^(.)\1+$/.test(p)) return 'That passphrase is one character repeated. Use a short sentence instead.';
+  if (/^\d+$/.test(p) && p.length < 12) return 'A number this short is easy to guess. Use a short sentence instead.';
+  if (/^(password|passphrase|alcove|12345678|qwertyui)/.test(p)) return 'That passphrase is one of the first anyone would try.';
+  return null;
+}
 export const MAX_NAME = 24;
 
 interface Props {
@@ -85,6 +98,8 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
       return `${trimmed} is already on this phone.`;
     }
     if (pass.length < MIN_PASSPHRASE) return `The passphrase needs at least ${MIN_PASSPHRASE} characters.`;
+    const weak = weakPassphraseReason(pass, trimmed);
+    if (weak) return weak;
     if (pass !== confirm) return 'The two passphrases don’t match.';
     if (!understood) return 'Tick the box to confirm you understand the passphrase can’t be recovered.';
     return null;
@@ -114,7 +129,7 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
 
   return (
     <dialog ref={ref} className="sheet" aria-labelledby={`${id}-title`} onClose={onClose} onCancel={onClose}>
-      <form className="sheet-body glass" onSubmit={submit} noValidate>
+      <form className="sheet-body glass" onSubmit={submit} noValidate autoComplete="off">
         <div className="sheet-head">
           <div>
             <h2 id={`${id}-title`}>Add a person</h2>
@@ -166,7 +181,11 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
             id={`${id}-pass`}
             className="input"
             type="password"
-            autoComplete="new-password"
+            autoComplete="off"
+            data-1p-ignore=""
+            data-lpignore="true"
+            data-bwignore=""
+            data-form-type="other"
             value={pass}
             onChange={(e) => setPass(e.target.value)}
             aria-describedby={`${id}-pass-hint`}
@@ -183,7 +202,11 @@ export default function AddPersonDialog({ open, existing, onClose, onAdded }: Pr
             id={`${id}-confirm`}
             className="input"
             type="password"
-            autoComplete="new-password"
+            autoComplete="off"
+            data-1p-ignore=""
+            data-lpignore="true"
+            data-bwignore=""
+            data-form-type="other"
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
             required

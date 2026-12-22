@@ -86,7 +86,7 @@ export default function UnlockDialog({ person, onClose, onOpened }: Props) {
 
   return (
     <dialog ref={ref} className="sheet" aria-labelledby={`${id}-title`} onClose={onClose} onCancel={onClose}>
-      <form className="sheet-body glass unlock" onSubmit={submit} noValidate style={hueStyle}>
+      <form className="sheet-body glass unlock" onSubmit={submit} noValidate autoComplete="off" style={hueStyle}>
         <div className="sheet-head">
           <div className="unlock-who">
             <span className="glyph big" aria-hidden="true">{person?.name.slice(0, 1).toUpperCase()}</span>
@@ -107,7 +107,11 @@ export default function UnlockDialog({ person, onClose, onOpened }: Props) {
             id={`${id}-pass`}
             className="input"
             type="password"
-            autoComplete="current-password"
+            autoComplete="off"
+            data-1p-ignore=""
+            data-lpignore="true"
+            data-bwignore=""
+            data-form-type="other"
             value={pass}
             onChange={(e) => setPass(e.target.value)}
             aria-invalid={error ? true : undefined}
@@ -116,6 +120,11 @@ export default function UnlockDialog({ person, onClose, onOpened }: Props) {
         </div>
 
         {error && <p id={`${id}-err`} className="error" role="alert">{error}</p>}
+
+        <p className="hint shared-warning">
+          <Icon name="shield" size={14} /> If your browser offers to save this passphrase, choose
+          Never. Anyone who uses this phone could use it.
+        </p>
 
         <div className="sheet-actions">
           <button type="button" className="btn btn-ghost" onClick={onClose}>Not me</button>

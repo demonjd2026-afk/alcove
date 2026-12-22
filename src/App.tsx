@@ -8,6 +8,7 @@ import PeoplePanel, { type PersonRow } from './components/PeoplePanel';
 import AddPersonDialog from './components/AddPersonDialog';
 import UnlockDialog from './components/UnlockDialog';
 import SpaceView from './components/SpaceView';
+import RemovePersonDialog from './components/RemovePersonDialog';
 import { people as peopleStore } from './data/db';
 import { countWaiting, collectWaiting, type Item } from './domain/space';
 import { useAutoLock } from './hooks/useAutoLock';
@@ -25,6 +26,7 @@ export default function App() {
   const [adding, setAdding] = useState(false);
   const [unlocking, setUnlocking] = useState<PersonRecord | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
+  const [removing, setRemoving] = useState<PersonRecord | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const mainRef = useRef<HTMLElement>(null);
 
@@ -124,7 +126,7 @@ export default function App() {
                 transition={{ duration: 0.3 }}
               >
                 <Hero onAdd={() => setAdding(true)} />
-                <PeoplePanel rows={rows} failure={failure} onAdd={() => setAdding(true)} onPick={setUnlocking} />
+                <PeoplePanel rows={rows} failure={failure} onAdd={() => setAdding(true)} onPick={setUnlocking} onRemove={setRemoving} />
                 <Steps />
               </motion.div>
             )}
@@ -145,6 +147,15 @@ export default function App() {
         }}
       />
       <UnlockDialog person={unlocking} onClose={() => setUnlocking(null)} onOpened={(s) => void onOpened(s)} />
+      <RemovePersonDialog
+        person={removing}
+        onClose={() => setRemoving(null)}
+        onRemoved={(p) => {
+          setRemoving(null);
+          setAnnouncement(`${p.name}’s space was removed.`);
+          void load();
+        }}
+      />
     </MotionConfig>
   );
 }

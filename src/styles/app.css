@@ -754,3 +754,23 @@ fieldset.field { border: none; padding: 0; }
     z-index: 5;
   }
 }
+
+/* An open space disappears the instant the page is hidden. */
+.sealing .space { visibility: hidden; }
+
+.shared-warning {
+  display: flex;
+  gap: var(--s-2);
+  align-items: flex-start;
+  color: var(--ink-muted);
+}
+.shared-warning svg { flex: none; margin-block-start: 0.15rem; color: var(--accent); }
+
+.person-row { display: flex; align-items: center; gap: var(--s-1); }
+.person-row .person { flex: 1; min-inline-size: 0; }
+.remove-person { flex: none; }
+.btn-danger {
+  background: var(--danger);
+  color: var(--bg);
+}
+.btn-danger:hover { filter: brightness(1.06); }

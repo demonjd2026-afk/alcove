@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 /** How long an open space may sit untouched before it seals itself. */
 export const IDLE_LIMIT_MS = 120_000;
@@ -12,7 +12,10 @@ export function useAutoLock(active: boolean, seal: (reason: 'hidden' | 'idle') =
   const sealRef = useRef(seal);
   sealRef.current = seal;
 
-  useEffect(() => {
+  // useLayoutEffect, not useEffect: the guards must be attached before the
+  // browser paints the open space, or there is a frame in which the space is
+  // visible and switching apps would not seal it.
+  useLayoutEffect(() => {
     if (!active) return;
     let timer = window.setTimeout(() => sealRef.current('idle'), IDLE_LIMIT_MS);
 
@@ -20,20 +23,27 @@ export function useAutoLock(active: boolean, seal: (reason: 'hidden' | 'idle') =
       window.clearTimeout(timer);
       timer = window.setTimeout(() => sealRef.current('idle'), IDLE_LIMIT_MS);
     };
+    // Synchronous: hides the content in this same frame, so the picture the
+    // phone takes for its app switcher never shows an open space.
+    const sealNow = () => {
+      document.documentElement.classList.add('sealing');
+      sealRef.current('hidden');
+    };
     const onVisibility = () => {
-      if (document.visibilityState === 'hidden') sealRef.current('hidden');
+      if (document.visibilityState === 'hidden') sealNow();
     };
 
     const events = ['pointerdown', 'keydown', 'scroll', 'touchstart'] as const;
     events.forEach((e) => window.addEventListener(e, touch, { passive: true }));
     document.addEventListener('visibilitychange', onVisibility);
-    window.addEventListener('pagehide', onVisibility);
+    window.addEventListener('pagehide', sealNow);
 
+    document.documentElement.classList.remove('sealing');
     return () => {
       window.clearTimeout(timer);
       events.forEach((e) => window.removeEventListener(e, touch));
       document.removeEventListener('visibilitychange', onVisibility);
-      window.removeEventListener('pagehide', onVisibility);
+      window.removeEventListener('pagehide', sealNow);
     };
   }, [active]);
 }

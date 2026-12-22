@@ -13,9 +13,10 @@ interface Props {
   failure: string | null;
   onAdd: () => void;
   onPick: (person: PersonRecord) => void;
+  onRemove: (person: PersonRecord) => void;
 }
 
-export default function PeoplePanel({ rows, failure, onAdd, onPick }: Props) {
+export default function PeoplePanel({ rows, failure, onAdd, onPick, onRemove }: Props) {
   const count = rows?.length ?? 0;
   return (
     <section className="panel glass" aria-labelledby="people-title">
@@ -45,6 +46,7 @@ export default function PeoplePanel({ rows, failure, onAdd, onPick }: Props) {
             {rows.map(({ person, waiting }) => (
               <motion.li
                 key={person.id}
+                className="person-row"
                 layout
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -66,6 +68,15 @@ export default function PeoplePanel({ rows, failure, onAdd, onPick }: Props) {
                     <span className="state"><Icon name="lock" size={13} /> Sealed</span>
                   </span>
                   {waiting > 0 && <span className="waiting" aria-hidden="true">{waiting} new</span>}
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn small remove-person"
+                  onClick={() => onRemove(person)}
+                  aria-label={`Remove ${person.name}’s space`}
+                  title={`Remove ${person.name}’s space`}
+                >
+                  <Icon name="trash" size={16} />
                 </button>
               </motion.li>
             ))}

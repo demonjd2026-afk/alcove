@@ -93,6 +93,7 @@ export const people = {
   all: () => run<PersonRecord[]>('people', 'readonly', (s) => s.getAll() as IDBRequest<PersonRecord[]>),
   put: (record: PersonRecord) => run('people', 'readwrite', (s) => s.put(record)),
   get: (id: string) => run<PersonRecord | undefined>('people', 'readonly', (s) => s.get(id)),
+  remove: (id: string) => run('people', 'readwrite', (s) => s.delete(id)),
 };
 
 export const items = {
